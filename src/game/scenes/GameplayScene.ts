@@ -1,0 +1,165 @@
+import Phaser from "phaser";
+import { InputService } from "../systems/InputService";
+import { PlayerShip } from "../entities/player/PlayerShip";
+import { ProjectileManager } from "../systems/ProjectileManager";
+import { CombatSystem } from "../systems/CombatSystem";
+import { MissionDirector, ObjectiveStatus } from "../systems/MissionDirector";
+import { EnemyShip } from "../entities/enemies/EnemyShip";
+import { Pickup } from "../entities/pickups/Pickup";
+import { SaveService } from "../systems/SaveService";
+
+export class GameplayScene extends Phaser.Scene {
+  private player!: PlayerShip;
+  private inputService!: InputService;
+  private combatSystem!: CombatSystem;
+  private missionDirector!: MissionDirector;
+  private missionTitle!: Phaser.GameObjects.Text;
+  private objectiveTexts: Phaser.GameObjects.Text[] = [];
+  private enemies!: Phaser.Physics.Arcade.Group;
+  private pickups!: Phaser.Physics.Arcade.Group;
+  private projectileManager?: ProjectileManager;
+  private saveService!: SaveService;
+  private salvageText!: Phaser.GameObjects.Text;
+
+  constructor() {
+    super("Gameplay");
+  }
+
+  create() {
+    this.inputService = new InputService(this);
+    const projectiles = new ProjectileManager(this);
+    this.projectileManager = projectiles;
+    this.combatSystem = new CombatSystem(this, projectiles);
+    this.player = new PlayerShip(this, 240, 200, this.inputService, this.combatSystem);
+
+    this.missionDirector = new MissionDirector(this);
+    this.missionTitle = this.add
+      .text(12, 12, "", { fontSize: "18px", color: "#f3c969" })
+      .setScrollFactor(0);
+    this.missionDirector.on("missionstart", (mission) => {
+      this.missionTitle.setText(mission.displayName);
+      this.renderObjectives(this.missionDirector.getObjectives());
+    });
+    this.missionDirector.on("objectiveupdate", (objectives) => this.renderObjectives(objectives));
+    this.missionDirector.on("objectivecomplete", (obj) => {
+      this.add.text(12, 190, `Objective complete: ${obj.name}`, { color: "#4fe3d6" }).setScrollFactor(0).setDepth(80);
+    });
+
+    this.saveService = new SaveService();
+    this.salvageText = this.add
+      .text(360, 12, "", { fontSize: "14px", color: "#f3c969" })
+      .setScrollFactor(0);
+    this.updateSalvageDisplay();
+
+    this.missionDirector.loadMission("border_orbit");
+
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+    this.cameras.main.setBounds(0, 0, 640, 360);
+
+    this.input.keyboard.once("keydown-ESC", () => {
+      this.scene.launch("Pause");
+      this.scene.pause();
+    });
+
+    this.enemies = this.physics.add.group({
+      classType: EnemyShip,
+      runChildUpdate: false,
+    });
+    this.pickups = this.physics.add.group({
+      classType: Pickup,
+    });
+
+    const projectileGroup = this.projectileGroup;
+    if (projectileGroup) {
+    this.physics.add.overlap(projectileGroup, this.enemies, (projectile, enemySprite) => {
+      const enemy = enemySprite as EnemyShip;
+      this.deactivateProjectile(projectile);
+      const killed = enemy.takeDamage(8);
+      if (killed) {
+        this.missionDirector.incrementObjective("destroy_fighters", 1);
+        this.spawnPickup(enemy.x, enemy.y);
+      }
+    });
+    }
+
+    this.physics.add.overlap(this.player, this.pickups, (playerSprite, pickupSprite) => {
+      const pickup = pickupSprite as Pickup;
+      pickup.disableBody(true, true);
+      this.player.healHull(10);
+      this.player.boostShield(6);
+      this.saveService.addSalvage(12);
+      this.updateSalvageDisplay();
+    });
+
+    this.spawnWave();
+  }
+
+  update(time: number, delta: number) {
+    this.player.update(time, delta);
+  }
+
+  private spawnWave() {
+    const positions = [
+      { x: 80, y: 40 },
+      { x: 360, y: 40 },
+      { x: 200, y: 20 },
+    ];
+    positions.forEach((pos) => this.spawnEnemy(pos.x, pos.y));
+    this.time.addEvent({
+      delay: 4000,
+      loop: true,
+      callback: () => {
+        this.spawnEnemy(50 + Math.random() * 380, 10);
+      },
+    });
+  }
+
+  private spawnEnemy(x: number, y: number) {
+    const enemy = this.enemies.get(x, y, "ship_enemy_needle") as EnemyShip;
+    if (!enemy) {
+      return;
+    }
+    enemy.setActive(true).setVisible(true);
+    enemy.body.enable = true;
+    enemy.hp = 20;
+  }
+
+  private get projectileGroup() {
+    return this.combatSystem?.projectileManager.groupRef ?? null;
+  }
+
+  private spawnPickup(x: number, y: number) {
+    const pickup = this.pickups.get(x, y, "ui_panel") as Pickup;
+    if (!pickup) {
+      return;
+    }
+    pickup.setActive(true).setVisible(true);
+    pickup.body.enable = true;
+  }
+
+  private renderObjectives(objectives: ObjectiveStatus[]) {
+    this.objectiveTexts.forEach((text) => text.destroy());
+    this.objectiveTexts = [];
+    objectives.forEach((objective, index) => {
+      const line = `${objective.completed ? "[x]" : "[ ]"} ${objective.name}${
+        objective.target ? ` (${objective.progress}/${objective.target})` : ""
+      }`;
+      const text = this.add
+        .text(12, 40 + index * 16, line, { fontSize: "14px", color: "#ffffff" })
+        .setScrollFactor(0);
+      this.objectiveTexts.push(text);
+    });
+  }
+
+  private deactivateProjectile(projectile: Phaser.GameObjects.GameObject) {
+    const sprite = projectile as Phaser.Physics.Arcade.Image;
+    sprite.setActive(false).setVisible(false);
+    const body = sprite.body as Phaser.Physics.Arcade.Body;
+    body.stop();
+  }
+
+  private updateSalvageDisplay() {
+    const data = this.saveService.load();
+    this.salvageText.setText(`Salvage: ${data.salvage}`);
+  }
+}

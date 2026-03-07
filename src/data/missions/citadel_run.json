@@ -1,0 +1,14 @@
+{
+  "id": "citadel_run",
+  "displayName": "Citadel Run",
+  "tilemap": "tilemap_citadel_run",
+  "playerSpawn": "spawn_entry",
+  "bossId": "regent_dreadnought",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "break_shield_gate", "type": "destroy_target", "target": "shield_gate" },
+    { "id": "destroy_relays", "type": "destroy_target", "target": "relay", "count": 3 },
+    { "id": "destroy_boss", "type": "boss", "target": "regent_dreadnought" }
+  ],
+  "waves": []
+}

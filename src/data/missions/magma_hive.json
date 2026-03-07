@@ -1,0 +1,14 @@
+{
+  "id": "magma_hive",
+  "displayName": "Magma Hive",
+  "tilemap": "tilemap_magma_hive",
+  "playerSpawn": "spawn_entry",
+  "bossId": "brood_furnace",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "destroy_nests", "type": "destroy_target", "target": "hive_nest", "count": 2 },
+    { "id": "vent_pressure", "type": "timer", "durationMs": 55000 },
+    { "id": "destroy_boss", "type": "boss", "target": "brood_furnace" }
+  ],
+  "waves": []
+}

@@ -1,0 +1,16 @@
+{
+  "upgrades": [
+    { "id": "blaster_rate_1", "cost": 50 },
+    { "id": "charge_size_1", "cost": 70 },
+    { "id": "charge_pierce_1", "cost": 100 },
+    { "id": "missile_count_1", "cost": 90 },
+    { "id": "boost_tank_1", "cost": 60 },
+    { "id": "boost_regen_1", "cost": 80 },
+    { "id": "dodge_cooldown_1", "cost": 90 },
+    { "id": "pickup_magnet_1", "cost": 50 },
+    { "id": "max_shield_1", "cost": 70 },
+    { "id": "shield_regen_1", "cost": 90 },
+    { "id": "hull_plating_1", "cost": 100 },
+    { "id": "emergency_drop_1", "cost": 80 }
+  ]
+}

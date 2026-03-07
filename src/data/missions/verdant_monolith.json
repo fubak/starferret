@@ -1,0 +1,14 @@
+{
+  "id": "verdant_monolith",
+  "displayName": "Verdant Monolith",
+  "tilemap": "tilemap_verdant_monolith",
+  "playerSpawn": "spawn_entry",
+  "bossId": "vine_sentinel",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "disable_towers", "type": "destroy_target", "target": "tower_1", "count": 2 },
+    { "id": "defend_relay", "type": "survive", "durationMs": 60000 },
+    { "id": "destroy_boss", "type": "boss", "target": "vine_sentinel" }
+  ],
+  "waves": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "nebula_graveyard",
+  "displayName": "Nebula Graveyard",
+  "tilemap": "tilemap_nebula_graveyard",
+  "playerSpawn": "spawn_entry",
+  "bossId": "wraith_frigate",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "recover_blackboxes", "type": "kill_group", "target": "sniper", "count": 3 },
+    { "id": "survive_mines", "type": "survive", "durationMs": 50000 },
+    { "id": "destroy_boss", "type": "boss", "target": "wraith_frigate" }
+  ],
+  "waves": []
+}

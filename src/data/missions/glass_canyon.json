@@ -1,0 +1,14 @@
+{
+  "id": "glass_canyon",
+  "displayName": "Glass Canyon",
+  "tilemap": "tilemap_glass_canyon",
+  "playerSpawn": "spawn_entry",
+  "bossId": "razor_mole",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "clear_turrets", "type": "kill_group", "target": "static_turret", "count": 6 },
+    { "id": "survive_collapse", "type": "survive", "durationMs": 45000 },
+    { "id": "destroy_boss", "type": "boss", "target": "razor_mole" }
+  ],
+  "waves": []
+}

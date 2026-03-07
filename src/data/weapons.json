@@ -1,0 +1,6 @@
+{
+  "weapons": [
+    { "id": "twin_blaster", "fireIntervalMs": 120 },
+    { "id": "charge_cannon", "chargeTimeMs": 1100 }
+  ]
+}

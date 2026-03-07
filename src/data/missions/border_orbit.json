@@ -1,0 +1,16 @@
+{
+  "id": "border_orbit",
+  "displayName": "Border Orbit",
+  "tilemap": "tilemap_border_orbit",
+  "playerSpawn": "spawn_start",
+  "bossId": "corsair_carrier",
+  "bossTriggerZoneId": "boss_zone",
+  "objectives": [
+    { "id": "destroy_fighters", "type": "kill_group", "target": "needle_drone", "count": 10 },
+    { "id": "escort_tanker", "type": "escort", "target": "tanker" },
+    { "id": "destroy_boss", "type": "boss", "target": "corsair_carrier" }
+  ],
+  "waves": [
+    { "id": "wave_1", "trigger": "time", "timeMs": 0, "spawns": [{ "enemyId": "needle_drone", "count": 6, "spawnPointIds": ["spawn_north"] }] }
+  ]
+}

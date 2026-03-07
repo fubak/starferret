@@ -1,0 +1,10 @@
+{
+  "bosses": [
+    {
+      "id": "corsair_carrier",
+      "hull": 500,
+      "shield": 120,
+      "weakPoints": ["port_cannon", "starboard_cannon", "vent_core"]
+    }
+  ]
+}

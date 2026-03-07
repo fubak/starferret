@@ -1,0 +1,24 @@
+{
+  "enemies": [
+    {
+      "id": "needle_drone",
+      "type": "fighter",
+      "hull": 18,
+      "shield": 0,
+      "armor": 0,
+      "speed": 120,
+      "score": 100,
+      "ai": "needle"
+    },
+    {
+      "id": "pike_interceptor",
+      "type": "fighter",
+      "hull": 28,
+      "shield": 10,
+      "armor": 0,
+      "speed": 145,
+      "score": 180,
+      "ai": "pike"
+    }
+  ]
+}

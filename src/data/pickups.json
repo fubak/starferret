@@ -1,0 +1,7 @@
+{
+  "pickups": [
+    { "id": "health_small", "value": 20 },
+    { "id": "shield_cell", "value": 25 },
+    { "id": "boost_orb", "value": 35 }
+  ]
+}
