@@ -543,6 +543,9 @@ export class GameplayScene extends Phaser.Scene {
     }
     this.fxSystem.updateParticles(delta, this.player.x, this.player.y, projPositions);
 
+    // --- Ambient environment lighting ---
+    this.renderAmbientLighting(time);
+
     // --- Charge aura visual ---
     if (snap.chargeMs > 0) {
       const chargeRatio = snap.chargeMs / MAX_CHARGE_MS;
@@ -585,8 +588,47 @@ export class GameplayScene extends Phaser.Scene {
       const pickup = entry as Pickup;
       if (pickup.active) {
         pickup.update(now);
+        // Render glow halo around each active pickup
+        this.fxSystem.renderPickupGlow(pickup.x, pickup.y, pickup.spec?.kind ?? "salvage", now);
       }
     });
+  }
+
+  private renderAmbientLighting(time: number) {
+    const cam = this.cameras.main;
+    const lights: { x: number; y: number; radius: number; color: number; alpha: number }[] = [];
+
+    // Player engine light
+    lights.push({
+      x: this.player.x,
+      y: this.player.y + 16,
+      radius: 40,
+      color: 0x4488ff,
+      alpha: 0.06 + 0.02 * Math.sin(time * 0.008),
+    });
+
+    // Boss presence glow
+    if (this.boss && this.boss.active) {
+      const bossPhaseColor = this.boss.phase === 3 ? 0xff4444 : this.boss.phase === 2 ? 0xffaa44 : 0xff6644;
+      lights.push({
+        x: this.boss.x,
+        y: this.boss.y,
+        radius: 80 + this.boss.displayWidth * 0.3,
+        color: bossPhaseColor,
+        alpha: 0.05 + 0.02 * Math.sin(time * 0.003),
+      });
+    }
+
+    // Ambient scene-edge rim lights (subtle colored wash from edges)
+    const viewCx = cam.scrollX + cam.width * 0.5;
+    const viewCy = cam.scrollY + cam.height * 0.5;
+    const rimPulse = 0.5 + 0.5 * Math.sin(time * 0.001);
+    lights.push(
+      { x: cam.scrollX - 20, y: viewCy, radius: 120, color: 0x223366, alpha: 0.03 * rimPulse },
+      { x: cam.scrollX + cam.width + 20, y: viewCy, radius: 120, color: 0x223366, alpha: 0.03 * rimPulse },
+    );
+
+    this.fxSystem.renderAmbientLights(lights);
   }
 
   private bindEnemyFx(enemy: EnemyShip) {
@@ -1908,8 +1950,20 @@ export class GameplayScene extends Phaser.Scene {
       const bh = this.boss.displayHeight;
       this.fxSystem.spawnBossDeathSequence(bx, by, bw, bh);
       this.synthAudio.play("explosion_large");
-      this.fxSystem.hitStop(60, 0.05);
-      this.boss.destroy();
+      this.fxSystem.hitStop(120, 0.03);
+
+      // Hide boss sprite during hull breakapart phase (after 1800ms)
+      const dyingBoss = this.boss;
+      dyingBoss.setActive(false);
+      this.time.delayedCall(1800, () => {
+        dyingBoss.setVisible(false);
+      });
+      // Destroy boss after death sequence completes
+      this.time.delayedCall(this.fxSystem.bossDeathDurationMs, () => {
+        if (dyingBoss && dyingBoss.scene) {
+          dyingBoss.destroy();
+        }
+      });
       this.boss = null;
     }
   }

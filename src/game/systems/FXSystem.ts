@@ -303,12 +303,24 @@ export class FXSystem {
     this.glowGraphics.fillStyle(0x88ccff, 0.08);
     this.glowGraphics.fillCircle(playerX, playerY + 14, 28);
 
-    // Projectile glow effects (only for high/medium quality)
-    if (this.qualityTier !== "low") {
-      for (const proj of projectiles) {
-        const glowColor = proj.color ?? 0x44aaff;
-        this.glowGraphics.fillStyle(glowColor, 0.12);
-        this.glowGraphics.fillCircle(proj.x, proj.y, 10);
+    // Projectile glow effects — multi-layer for visibility
+    const now = this.scene.time.now;
+    for (const proj of projectiles) {
+      const glowColor = proj.color ?? 0x44aaff;
+      const pulse = 0.85 + 0.15 * Math.sin(now * 0.012 + proj.x * 0.1);
+
+      // Outer soft glow (large radius, low alpha)
+      this.glowGraphics.fillStyle(glowColor, 0.08 * pulse);
+      this.glowGraphics.fillCircle(proj.x, proj.y, 18);
+
+      // Mid glow
+      this.glowGraphics.fillStyle(glowColor, 0.18 * pulse);
+      this.glowGraphics.fillCircle(proj.x, proj.y, 10);
+
+      // Inner bright core (white-hot center)
+      if (this.qualityTier !== "low") {
+        this.glowGraphics.fillStyle(0xffffff, 0.35 * pulse);
+        this.glowGraphics.fillCircle(proj.x, proj.y, 4);
       }
     }
 
@@ -562,30 +574,182 @@ export class FXSystem {
     });
   }
 
+  /**
+   * Returns the total duration (ms) of the boss death sequence.
+   * Callers can use this to delay scene transitions.
+   */
+  get bossDeathDurationMs(): number {
+    return 4200;
+  }
+
   spawnBossDeathSequence(x: number, y: number, width: number, height: number) {
-    // 8 staggered explosions over 1600ms
-    const halfW = width * 0.4;
-    const halfH = height * 0.4;
-    for (let i = 0; i < 8; i++) {
-      this.scene.time.delayedCall(i * 200, () => {
+    const halfW = width * 0.45;
+    const halfH = height * 0.45;
+    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const cam = this.scene.cameras.main;
+
+    // Phase 1: Internal explosions (0–1800ms) — 12 staggered blasts, accelerating
+    for (let i = 0; i < 12; i++) {
+      const delay = i * 150;
+      this.scene.time.delayedCall(delay, () => {
         const ex = x + Phaser.Math.FloatBetween(-halfW, halfW);
         const ey = y + Phaser.Math.FloatBetween(-halfH, halfH);
         this.spawnEffect("explosion", ex, ey);
-        this.spawnExplosionParticles(ex, ey, 8);
-        this.scene.cameras.main.shake(100, 0.002 + i * 0.001);
+        this.spawnExplosionParticles(ex, ey, 6 + i);
+        cam.shake(80 + i * 15, 0.002 + i * 0.0008);
       });
     }
-    // Final big explosion
-    this.scene.time.delayedCall(1600, () => {
+
+    // Phase 2: Hull breakapart (1800ms) — chunks fly off in all directions
+    this.scene.time.delayedCall(1800, () => {
+      // Spawn large wreck chunks (the ship breaking apart)
+      const chunkCount = this.qualityTier === "high" ? 8 : 5;
+      for (let i = 0; i < chunkCount; i++) {
+        const angle = (Math.PI * 2 / chunkCount) * i + Phaser.Math.FloatBetween(-0.3, 0.3);
+        const dist = 10 + Math.random() * 20;
+        this.wreckRemnants.push({
+          x: x + Math.cos(angle) * dist,
+          y: y + Math.sin(angle) * dist,
+          vx: Math.cos(angle) * (60 + Math.random() * 80),
+          vy: Math.sin(angle) * (60 + Math.random() * 80),
+          life: 2400,
+          maxLife: 2400,
+          width: 18 + Math.random() * 22,
+          height: 10 + Math.random() * 14,
+          color: Math.random() > 0.5 ? 0x886644 : 0x665533,
+          rotation: Math.random() * Math.PI * 2,
+          spin: Phaser.Math.FloatBetween(-2.5, 2.5),
+        });
+      }
+
+      // Heavy debris shower
+      this.spawnDebrisBurst(x, y, this.qualityTier === "high" ? 28 : 18, 0xff8844, true);
+      this.spawnDebrisBurst(x, y, this.qualityTier === "high" ? 16 : 10, 0xffcc66, true);
+
+      // Secondary explosions on each chunk
+      for (let j = 0; j < 4; j++) {
+        this.scene.time.delayedCall(j * 100, () => {
+          const ex = x + Phaser.Math.FloatBetween(-halfW * 0.8, halfW * 0.8);
+          const ey = y + Phaser.Math.FloatBetween(-halfH * 0.8, halfH * 0.8);
+          this.spawnEffect("explosion", ex, ey);
+          this.spawnExplosionParticles(ex, ey, 10);
+        });
+      }
+
+      cam.shake(300, 0.008);
+    });
+
+    // Phase 3: Chain detonation (2400–3400ms) — rapid fire explosions spreading outward
+    for (let i = 0; i < 8; i++) {
+      const delay = 2400 + i * 120;
+      this.scene.time.delayedCall(delay, () => {
+        const spreadFactor = 1 + i * 0.15;
+        const ex = x + Phaser.Math.FloatBetween(-halfW * spreadFactor, halfW * spreadFactor);
+        const ey = y + Phaser.Math.FloatBetween(-halfH * spreadFactor, halfH * spreadFactor);
+        this.spawnEffect("explosion", ex, ey);
+        const lastEffect = this.activeEffects[this.activeEffects.length - 1];
+        if (lastEffect) {
+          lastEffect.setScale((1.2 + i * 0.2) * spriteScale);
+        }
+        this.spawnExplosionParticles(ex, ey, 8);
+        cam.shake(60, 0.003 + i * 0.0005);
+      });
+    }
+
+    // Phase 4: Final mega explosion (3600ms) — massive blast with screen whiteout
+    this.scene.time.delayedCall(3600, () => {
+      // Screen flash: white → orange
+      cam.flash(400, 255, 255, 255, false);
+      this.scene.time.delayedCall(400, () => {
+        cam.flash(300, 255, 140, 40, false);
+      });
+
+      // Triple-scale central explosion
       this.spawnEffect("explosion", x, y);
       const lastEffect = this.activeEffects[this.activeEffects.length - 1];
       if (lastEffect) {
-        const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
-        lastEffect.setScale(3.0 * spriteScale);
+        lastEffect.setScale(4.0 * spriteScale);
       }
-      this.spawnExplosionParticles(x, y, 30);
-      this.scene.cameras.main.shake(400, 0.012);
+
+      // Massive particle burst
+      this.spawnExplosionParticles(x, y, this.qualityTier === "high" ? 48 : 30);
+
+      // Final heavy shake
+      cam.shake(600, 0.018);
+
+      // Ring of outward-flying fire particles
+      const ringCount = this.qualityTier === "high" ? 24 : 14;
+      for (let i = 0; i < ringCount; i++) {
+        const angle = (Math.PI * 2 / ringCount) * i;
+        const speed = 120 + Math.random() * 100;
+        this.engineParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 800,
+          maxLife: 800,
+          size: 5 + Math.random() * 5,
+          color: Math.random() > 0.3 ? 0xff6622 : 0xffdd44,
+        });
+      }
     });
+  }
+
+  /**
+   * Render a pulsing glow halo around a pickup to make it stand out.
+   * Call each frame for every active pickup.
+   */
+  renderPickupGlow(x: number, y: number, kind: string, time: number) {
+    if (this.qualityTier === "low") return;
+
+    const colorMap: Record<string, number> = {
+      hull: 0xff5555,
+      shield: 0x5fb8ff,
+      boost: 0x88d970,
+      salvage: 0xf3c969,
+      support: 0xb68cff,
+      score: 0xffdd44,
+    };
+    const color = colorMap[kind] ?? 0xf3c969;
+    const pulse = 0.7 + 0.3 * Math.sin(time * 0.005);
+    const bigPulse = 0.6 + 0.4 * Math.sin(time * 0.003);
+
+    // Outer beacon glow (large, faint — visible from far away)
+    this.glowGraphics.fillStyle(color, 0.06 * bigPulse);
+    this.glowGraphics.fillCircle(x, y, 36);
+
+    // Mid glow ring
+    this.glowGraphics.fillStyle(color, 0.14 * pulse);
+    this.glowGraphics.fillCircle(x, y, 18);
+
+    // Inner bright core
+    this.glowGraphics.fillStyle(0xffffff, 0.2 * pulse);
+    this.glowGraphics.fillCircle(x, y, 6);
+
+    // Orbiting sparkle (high quality only)
+    if (this.qualityTier === "high") {
+      const sparkAngle = time * 0.004;
+      const sx = x + Math.cos(sparkAngle) * 14;
+      const sy = y + Math.sin(sparkAngle) * 14;
+      this.glowGraphics.fillStyle(0xffffff, 0.3 * pulse);
+      this.glowGraphics.fillCircle(sx, sy, 2);
+    }
+  }
+
+  /**
+   * Render ambient environment light — subtle colored glow pools on the glow layer.
+   * Call once per frame with a list of light sources.
+   */
+  renderAmbientLights(lights: ReadonlyArray<{ x: number; y: number; radius: number; color: number; alpha: number }>) {
+    if (this.qualityTier === "low") return;
+
+    for (const light of lights) {
+      // Two-layer soft radial glow
+      this.glowGraphics.fillStyle(light.color, light.alpha * 0.4);
+      this.glowGraphics.fillCircle(light.x, light.y, light.radius);
+      this.glowGraphics.fillStyle(light.color, light.alpha * 0.8);
+      this.glowGraphics.fillCircle(light.x, light.y, light.radius * 0.4);
+    }
   }
 
   spawnPickupText(x: number, y: number, text: string, color: string) {
