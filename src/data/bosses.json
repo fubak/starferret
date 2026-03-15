@@ -1,10 +1,10 @@
 {
   "bosses": [
-    {
-      "id": "corsair_carrier",
-      "hull": 500,
-      "shield": 120,
-      "weakPoints": ["port_cannon", "starboard_cannon", "vent_core"]
-    }
+    { "id": "corsair_carrier", "hull": 500, "shield": 120, "armor": 2, "weakPoints": [{ "id": "port_cannon", "hp": 90 }, { "id": "starboard_cannon", "hp": 90 }, { "id": "vent_core", "hp": 180 }] },
+    { "id": "razor_mole", "hull": 540, "shield": 0, "armor": 3, "weakPoints": [{ "id": "drill_nose", "hp": 120 }, { "id": "crystal_left", "hp": 80 }, { "id": "crystal_right", "hp": 80 }] },
+    { "id": "vine_sentinel", "hull": 560, "shield": 80, "armor": 1, "weakPoints": [{ "id": "tendril_left", "hp": 75 }, { "id": "tendril_right", "hp": 75 }, { "id": "heart_pod", "hp": 200 }] },
+    { "id": "wraith_frigate", "hull": 620, "shield": 150, "armor": 2, "weakPoints": [{ "id": "cloak_left", "hp": 90 }, { "id": "cloak_right", "hp": 90 }, { "id": "bridge_core", "hp": 210 }] },
+    { "id": "brood_furnace", "hull": 660, "shield": 0, "armor": 3, "weakPoints": [{ "id": "vent_left", "hp": 100 }, { "id": "vent_right", "hp": 100 }, { "id": "brood_core", "hp": 240 }] },
+    { "id": "regent_dreadnought", "hull": 900, "shield": 200, "armor": 3, "weakPoints": [{ "id": "engine_left", "hp": 120 }, { "id": "engine_right", "hp": 120 }, { "id": "spine_left", "hp": 120 }, { "id": "spine_right", "hp": 120 }, { "id": "command_core", "hp": 320 }] }
   ]
 }

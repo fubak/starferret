@@ -1,24 +1,12 @@
 {
   "enemies": [
-    {
-      "id": "needle_drone",
-      "type": "fighter",
-      "hull": 18,
-      "shield": 0,
-      "armor": 0,
-      "speed": 120,
-      "score": 100,
-      "ai": "needle"
-    },
-    {
-      "id": "pike_interceptor",
-      "type": "fighter",
-      "hull": 28,
-      "shield": 10,
-      "armor": 0,
-      "speed": 145,
-      "score": 180,
-      "ai": "pike"
-    }
+    { "id": "needle_drone", "type": "fighter", "hull": 18, "shield": 0, "armor": 0, "speed": 55, "score": 100, "ai": "needle", "primaryProjectileId": "e_laser_red", "fireIntervalMs": 2500, "contactDamage": 8 },
+    { "id": "pike_interceptor", "type": "fighter", "hull": 28, "shield": 10, "armor": 0, "speed": 65, "score": 180, "ai": "pike", "primaryProjectileId": "e_burst_red", "fireIntervalMs": 3500, "contactDamage": 10 },
+    { "id": "bramble_bomber", "type": "fighter", "hull": 42, "shield": 0, "armor": 1, "speed": 35, "score": 220, "ai": "bomber", "primaryProjectileId": "e_bomb_orb", "fireIntervalMs": 5000, "contactDamage": 12 },
+    { "id": "static_turret", "type": "turret", "hull": 55, "shield": 0, "armor": 2, "speed": 0, "score": 240, "ai": "turret", "primaryProjectileId": "e_turret_plasma", "fireIntervalMs": 3000, "contactDamage": 0 },
+    { "id": "shard_sniper", "type": "fighter", "hull": 24, "shield": 0, "armor": 0, "speed": 30, "score": 260, "ai": "sniper", "primaryProjectileId": "e_sniper_beam", "fireIntervalMs": 4500, "contactDamage": 0 },
+    { "id": "scarab_swarm", "type": "fighter", "hull": 10, "shield": 0, "armor": 0, "speed": 75, "score": 120, "ai": "swarm", "primaryProjectileId": "e_laser_red", "fireIntervalMs": 3000, "contactDamage": 5 },
+    { "id": "crown_ace", "type": "fighter", "hull": 90, "shield": 30, "armor": 1, "speed": 80, "score": 750, "ai": "ace", "primaryProjectileId": "e_burst_red", "fireIntervalMs": 3000, "contactDamage": 12 },
+    { "id": "pulse_engineer", "type": "fighter", "hull": 70, "shield": 20, "armor": 1, "speed": 50, "score": 600, "ai": "engineer", "primaryProjectileId": "e_turret_plasma", "fireIntervalMs": 4000, "contactDamage": 9 }
   ]
 }

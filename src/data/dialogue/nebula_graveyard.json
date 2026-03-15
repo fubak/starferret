@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Nebula Graveyard comms are unstable. Recover those black boxes fast." },
+    { "speakerId": "rook", "portraitKey": "portrait_rook", "text": "Mines ahead. We take controlled lanes only." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "If the Wraith Frigate decloaks, we hit bridge core immediately." },
+    { "speakerId": "regent", "portraitKey": "portrait_regent", "text": "You trespass among ghosts, ferret. Join them." }
+  ]
+}

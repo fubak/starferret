@@ -41,10 +41,10 @@ If a value is missing, use the defaults in `Fallback Defaults` at the end of thi
 
 | Stat | Value |
 | --- | ---: |
-| Max hull | `100` |
-| Max shield | `60` |
-| Shield regen delay | `4000 ms` |
-| Shield regen rate | `10 / sec` |
+| Max hull | `120` |
+| Max shield | `80` |
+| Shield regen delay | `3000 ms` |
+| Shield regen rate | `14 / sec` |
 | Armor | `0` |
 | Move acceleration | `900` |
 | Max speed | `165` |
@@ -232,6 +232,46 @@ All projectiles must be pooled. No projectile class may allocate per-frame objec
 | `e_boss_lance` | bosses | `10x3` ray | instant | `900 ms telegraph` | `30` | beam |
 | `e_flame_glob` | Magma Hive boss | `10x10` | `150` | `1600 ms` | `14 + DOT zone` | lobbed |
 
+## Projectile Behavior Types
+
+Each projectile has a behavior type that determines its movement pattern:
+
+### `straight`
+
+Default. Travels in a fixed direction at constant speed. Used by: `p_blast`, `p_charge_0`-`p_charge_3`, `p_drone_bolt`, `e_laser_red`, `e_turret_plasma`.
+
+### `burst`
+
+Fires a rapid 3-round volley with 80ms between shots, slight spread per shot. Used by: `e_burst_red`.
+
+### `homing`
+
+Steers toward nearest target using angular interpolation. Arming delay of 120ms before tracking activates. Used by: `p_missile`.
+
+### `arc_explode`
+
+Travels in a slight downward arc with drift. After 70% of lifetime, detonates dealing splash damage in a radius. Used by: `e_bomb_orb`.
+
+### `telegraph_hitscan`
+
+Displays a visible laser line for the telegraph duration, then fires an instant-hit beam along that line. Used by: `e_sniper_beam`, `e_boss_lance`.
+
+### `radial_burst`
+
+On activation (typically mine detonation), spawns N projectiles in an evenly-spaced ring pattern. Used by: `e_mine_shard`.
+
+### `spread`
+
+Fires N projectiles simultaneously in a fan pattern with even angular spacing. Used by: `e_boss_flak`.
+
+### `spiral`
+
+Fires projectiles at angles that rotate over time based on elapsed phase time, creating a spinning radial pattern. Used by boss phase 2+ attacks.
+
+### `lobbed`
+
+Travels in a slow arc toward a target position. On impact, creates a lingering damage zone for 2000ms. Used by: `e_flame_glob`.
+
 ## Missile and Homing Logic
 
 Use this exact homing model:
@@ -352,6 +392,15 @@ Weighted drop table for standard enemies:
 - score star: `7`
 - support charge: `3`
 
+## Pickup Feedback
+
+On collection, spawn floating text above the player:
+
+- Color-coded per pickup type (red=hull, blue=shield, yellow=boost, green=support, gold=salvage, white=score)
+- Text content: "+20 HULL", "+25 SHIELD", etc.
+- Animation: rise 50px upward over 800ms while fading from alpha 1.0 to 0.0
+- Font: 18px bold, with 2px black stroke for readability
+
 ## Exact Upgrade Effects
 
 These are the only `12` persistent upgrades in the game.
@@ -366,9 +415,9 @@ These are the only `12` persistent upgrades in the game.
 | `boost_regen_1` | Boost regen `18 / sec -> 24 / sec` |
 | `dodge_cooldown_1` | Dodge cooldown `900 ms -> 700 ms` |
 | `pickup_magnet_1` | Pickup magnet radius `48 px -> 72 px` |
-| `max_shield_1` | Max shield `60 -> 80` |
-| `shield_regen_1` | Shield regen delay `4000 ms -> 3000 ms` |
-| `hull_plating_1` | Max hull `100 -> 120` and armor `+1` |
+| `max_shield_1` | Max shield `80 -> 100` |
+| `shield_regen_1` | Shield regen delay `3000 ms -> 2200 ms` |
+| `hull_plating_1` | Max hull `120 -> 150` and armor `+1` |
 | `emergency_drop_1` | First time hull falls below `25` in a mission, spawn one `health_small` pickup near player |
 
 ## Damage Feedback and Screen Feedback
@@ -377,11 +426,13 @@ These are the only `12` persistent upgrades in the game.
 
 | Event | Duration | Intensity |
 | --- | ---: | ---: |
+| Blaster hit on enemy | `50 ms` | `0.001` |
 | Player hit light | `80 ms` | `0.002` |
 | Charge shot release stage 2 | `70 ms` | `0.0015` |
 | Charge shot release stage 3 | `120 ms` | `0.003` |
 | Missile explosion | `90 ms` | `0.0025` |
-| Elite death | `120 ms` | `0.0035` |
+| Enemy kill (standard) | `100 ms` | `0.0015` |
+| Elite kill | `120 ms` | `0.0035` |
 | Boss weak point destroyed | `180 ms` | `0.005` |
 | Boss phase change | `280 ms` | `0.007` |
 | Player collision with wall | `70 ms` | `0.002` |
@@ -399,14 +450,17 @@ Use sprite-local pause, not full scene freeze:
 
 All explosions can optionally deal splash damage. Splash damage should be applied once only.
 
-| Explosion ID | Radius | Damage | Light Radius | Particle Count | Duration |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `exp_small` | `18` | `0` | `24` | `8` | `220 ms` |
-| `exp_missile` | `26` | `12` | `32` | `12` | `280 ms` |
-| `exp_medium` | `34` | `16` | `40` | `18` | `340 ms` |
-| `exp_large` | `48` | `24` | `54` | `28` | `420 ms` |
-| `exp_boss_weakpoint` | `64` | `30` | `70` | `40` | `520 ms` |
-| `exp_player_death` | `58` | `0` | `64` | `34` | `600 ms` |
+| Explosion ID | Radius | Damage | Light Radius | Particle Count | Duration | Used For |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `exp_small` | `18` | `0` | `24` | `8` | `220 ms` | drone/swarm death |
+| `exp_missile` | `26` | `12` | `32` | `12` | `280 ms` | missile impact |
+| `exp_medium` | `34` | `16` | `40` | `18` | `340 ms` | fighter/interceptor/bomber death |
+| `exp_large` | `48` | `24` | `54` | `28` | `420 ms` | elite (ace/engineer) death |
+| `exp_boss_weakpoint` | `64` | `30` | `70` | `40` | `520 ms` | boss weak point break |
+| `exp_player_death` | `58` | `0` | `64` | `34` | `600 ms` | player death |
+| `exp_boss_death` | `72` | `0` | `80` | `50` | `1600 ms` | boss death (see below) |
+
+`exp_boss_death` sequence: 8 staggered explosions over 1600ms at random offsets around boss position, each triggering screen shake. Final triple explosion with heavy shake (`280 ms`, `0.007`).
 
 Explosion rules:
 
@@ -463,6 +517,16 @@ Explosion rules:
   - hit sparks: `80-140 ms`
   - explosions: match explosion duration
   - engines: constant while active
+
+## Boss Warning Sequence
+
+When the boss trigger activates:
+
+1. Display "WARNING" text at screen center, flashing red (alpha oscillates 1.0 to 0.3, 6 cycles over 2000ms)
+2. Camera shake: 2000ms at intensity 0.01
+3. After warning, boss tweens into view from off-screen top over 1500ms
+4. Boss is invulnerable during entry animation
+5. Boss health bar appears after entry completes
 
 ## Boss Combat Specs
 
@@ -582,6 +646,27 @@ Pattern loop:
 - transition duration:
   - phase 1 to 2: `1800 ms`
   - phase 2 to 3: `2200 ms`
+
+## Boss Bullet Patterns
+
+Bosses use escalating attack patterns across phases:
+
+### Phase 1 -- Spread volleys
+
+- Fire 5-8 projectiles in a fan arc toward the player
+- Fire interval: 1800-2200ms
+
+### Phase 2 -- Homing + Spread
+
+- Alternate between fan volleys and 3 homing projectiles
+- Fire interval decreases to 1400-1700ms
+- Homing projectiles use angular interpolation (220 deg/sec turn rate)
+
+### Phase 3 -- Spiral + Rain
+
+- Primary attack: rotating spiral pattern (10 projectiles, angle = phaseTime * 0.025 + i * 2PI/10)
+- Secondary attack: random-position rain of 5-8 projectiles from boss width
+- Fire interval: 1000-1300ms
 
 ## Pool Sizes
 

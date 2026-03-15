@@ -2,13 +2,64 @@
   "id": "glass_canyon",
   "displayName": "Glass Canyon",
   "tilemap": "tilemap_glass_canyon",
-  "playerSpawn": "spawn_entry",
+  "music": "music_glass_canyon",
+  "parallaxKeys": ["bg_glass_canyon_far", "bg_glass_canyon_mid", "bg_glass_canyon_near"],
+  "playerSpawnId": "spawn_entry",
+  "checkpoints": ["cp_canyon_gate", "cp_crystal_bridge", "cp_burrow_arena"],
   "bossId": "razor_mole",
   "bossTriggerZoneId": "boss_zone",
+  "clearReward": 90,
+  "optionalReward": 100,
   "objectives": [
-    { "id": "clear_turrets", "type": "kill_group", "target": "static_turret", "count": 6 },
+    { "id": "clear_turrets", "type": "kill_group", "target": "static_turret", "count": 4 },
     { "id": "survive_collapse", "type": "survive", "durationMs": 45000 },
+    { "id": "destroy_growths", "type": "kill_group", "target": "pike_interceptor", "count": 4, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "razor_mole" }
   ],
-  "waves": []
+  "waves": [
+    {
+      "id": "wave_1", "trigger": "time", "timeMs": 0,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["canyon_left", "canyon_right"] },
+        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north"] }
+      ]
+    },
+    {
+      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["canyon_left", "canyon_right"] },
+        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["sniper_perch"] }
+      ]
+    },
+    {
+      "id": "wave_3", "trigger": "objective", "objectiveId": "clear_turrets",
+      "spawns": [
+        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
+        { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] }
+      ]
+    },
+    {
+      "id": "wave_4", "trigger": "time", "timeMs": 40000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 3, "spawnPointIds": ["canyon_left", "canyon_right"] },
+        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["sniper_perch"] },
+        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north", "spawn_north_west"] }
+      ]
+    },
+    {
+      "id": "wave_5", "trigger": "time", "timeMs": 70000,
+      "spawns": [
+        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
+        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] }
+      ]
+    },
+    {
+      "id": "wave_6", "trigger": "time", "timeMs": 110000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 4, "spawnPointIds": ["canyon_left", "canyon_right"] },
+        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
+        { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] }
+      ]
+    }
+  ]
 }

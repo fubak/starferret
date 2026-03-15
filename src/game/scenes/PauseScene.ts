@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { PauseMenu } from "../ui/PauseMenu";
 
 export class PauseScene extends Phaser.Scene {
   constructor() {
@@ -6,8 +7,20 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.text(20, 20, "Paused", { fontSize: "24px", color: "#ffffff" });
-    this.input.keyboard.once("keydown-ESC", () => {
+    const menu = new PauseMenu(
+      this,
+      () => {
+        this.scene.stop();
+        this.scene.resume("Gameplay");
+      },
+      () => {
+        this.scene.stop("Gameplay");
+        this.scene.start("MainMenu");
+      }
+    );
+    menu.open();
+
+    this.input.keyboard?.once("keydown-ESC", () => {
       this.scene.stop();
       this.scene.resume("Gameplay");
     });

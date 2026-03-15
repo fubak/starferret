@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Citadel Run is our final push. Break relays and expose command core." },
+    { "speakerId": "rook", "portraitKey": "portrait_rook", "text": "Shield lattice patterns every few seconds. Don't overcommit." },
+    { "speakerId": "regent", "portraitKey": "portrait_regent", "text": "You reach my throne only to fail." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "Not today. This ends at the core." }
+  ]
+}

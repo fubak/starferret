@@ -1,0 +1,10 @@
+# Normal map hook list
+# Integrate your preferred normal-map generator here.
+atlas:backgrounds -> normal_map:backgrounds_normal.png
+atlas:bosses -> normal_map:bosses_normal.png
+atlas:branding -> normal_map:branding_normal.png
+atlas:pickups -> normal_map:pickups_normal.png
+atlas:portraits -> normal_map:portraits_normal.png
+atlas:projectiles -> normal_map:projectiles_normal.png
+atlas:ships -> normal_map:ships_normal.png
+atlas:ui -> normal_map:ui_normal.png

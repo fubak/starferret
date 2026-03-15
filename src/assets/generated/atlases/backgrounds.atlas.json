@@ -1,0 +1,114 @@
+{
+  "category": "backgrounds",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "bg_border_orbit_far",
+      "path": "public/assets/images/backgrounds/bg_border_orbit_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_border_orbit_mid",
+      "path": "public/assets/images/backgrounds/bg_border_orbit_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_border_orbit_near",
+      "path": "public/assets/images/backgrounds/bg_border_orbit_near.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_glass_canyon_far",
+      "path": "public/assets/images/backgrounds/bg_glass_canyon_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_glass_canyon_mid",
+      "path": "public/assets/images/backgrounds/bg_glass_canyon_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_glass_canyon_near",
+      "path": "public/assets/images/backgrounds/bg_glass_canyon_near.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_verdant_monolith_far",
+      "path": "public/assets/images/backgrounds/bg_verdant_monolith_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_verdant_monolith_mid",
+      "path": "public/assets/images/backgrounds/bg_verdant_monolith_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_verdant_monolith_near",
+      "path": "public/assets/images/backgrounds/bg_verdant_monolith_near.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_nebula_graveyard_far",
+      "path": "public/assets/images/backgrounds/bg_nebula_graveyard_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_nebula_graveyard_mid",
+      "path": "public/assets/images/backgrounds/bg_nebula_graveyard_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_nebula_graveyard_near",
+      "path": "public/assets/images/backgrounds/bg_nebula_graveyard_near.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_magma_hive_far",
+      "path": "public/assets/images/backgrounds/bg_magma_hive_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_magma_hive_mid",
+      "path": "public/assets/images/backgrounds/bg_magma_hive_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_magma_hive_near",
+      "path": "public/assets/images/backgrounds/bg_magma_hive_near.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_citadel_run_far",
+      "path": "public/assets/images/backgrounds/bg_citadel_run_far.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_citadel_run_mid",
+      "path": "public/assets/images/backgrounds/bg_citadel_run_mid.png",
+      "w": 256,
+      "h": 144
+    },
+    {
+      "id": "bg_citadel_run_near",
+      "path": "public/assets/images/backgrounds/bg_citadel_run_near.png",
+      "w": 256,
+      "h": 144
+    }
+  ]
+}

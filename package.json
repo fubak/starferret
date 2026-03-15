@@ -6,11 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "rd:generate:pass1": "python scripts/rd_generate.py --pass pass1",
+    "rd:generate:pass2": "python scripts/rd_generate.py --pass pass2",
+    "rd:generate:all": "python scripts/rd_generate.py --pass all",
+    "rd:validate": "python scripts/rd_validate.py",
+    "rd:validate:strict": "python scripts/rd_validate.py --strict",
+    "rd:pack": "python scripts/rd_pack.py",
+    "assets:check": "npm run rd:validate:strict",
+    "build:ci": "npm run assets:check && npm run build"
   },
-"keywords": [],
-"author": "",
-"license": "ISC",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
     "phaser": "^3.90.0"
   },

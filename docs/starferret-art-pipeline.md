@@ -68,7 +68,7 @@ Note:
 - isometric bosses and premium hero assets: `RD_PRO`
 - mission backdrops: `RD_PLUS`
 - tilesets: `RD_TILE`
-- animated VFX and 8-direction rotations: animation styles
+- animated VFX: animation styles
 - pickups and HUD icons: `RD_PLUS` low-res styles
 
 ### 3. Post-Processing Rules
@@ -87,10 +87,10 @@ Note:
 anthropomorphic ferret ace pilot portrait bust, orange fur, narrow muzzle, black nose, confident grin, retro sci-fi flight suit, subtle visor glow, readable dialogue framing, transparent background
 ```
 
-### Player Ship Rotation
+### Player Ship Sprite
 
 ```text
-agile ferret squadron interceptor, compact wings, twin engines, orange and gunmetal paint, glowing teal cockpit, readable 8 direction rotation sheet for a retro top-down shooter
+top-down sci-fi player starfighter sprite facing up, futuristic angular hull with glowing energy lines, orange and gunmetal paint, twin plasma engine exhausts, single centered sprite, transparent background
 ```
 
 ### Canyon Tileset
@@ -108,7 +108,7 @@ large alien ruin arch for a retro top-down shooter, readable silhouette, broken 
 ### Boss Prompt
 
 ```text
-large biomechanical war machine boss for an isometric top-down shooter, glowing weak points, layered armor, intimidating silhouette, transparent background
+large biomechanical war machine boss for a vertical-scrolling shooter, glowing weak points, layered armor, intimidating silhouette, transparent background
 ```
 
 ### HUD Icon Prompt
@@ -129,8 +129,8 @@ The following scope supports the full six-mission campaign.
 | Mission backgrounds | `rd_plus__environment` | `384x216` | `18` | `1.196` | Live `check_cost` |
 | UI sheets | `rd_pro__ui_panel` | `256x256` | `2` | `0.440` | Live `check_cost` |
 | HUD and gameplay icons | `rd_plus__skill_icon` | `64x64` | `12` | `0.356` | Live `check_cost` |
-| Ship rotation sprites | `animation__8_dir_rotation` | `80x80` | `8` | `2.000` | Official pricing fallback |
-| Boss sprites | `rd_pro__isometric` | `192x192` | `6` | `1.320` | Live `check_cost` |
+| Ship sprites (static) | `rd_pro__default` | `64x64-96x96` | `10` | `2.200` | Live `check_cost` |
+| Boss sprites | `rd_pro__default` | `256x256` | `6` | `1.320` | Live `check_cost` |
 | VFX animations | `animation__vfx` | `64x64` | `10` | `0.700` | Live `check_cost` |
 | Terrain tilesets | `rd_tile__tileset_advanced` | `32x32` | `5` | `0.500` | Live `check_cost` |
 | Large scene objects | `rd_tile__scene_object` | `192x192` | `12` | `0.521` | Live `check_cost` |
@@ -152,16 +152,13 @@ Interpretation:
 - estimated shortfall before full generation pass: `$0.000`
 - projected balance after full generation pass: `$1.241`
 
-Special case:
-
-- `animation__8_dir_rotation` returned `500 Internal Server Error` on `check_cost`
-- the estimate for ship rotations therefore falls back to the official Retro Diffusion API pricing note of `$0.25` per image for `animation__8_dir_rotation`
+Note: All ship sprites are single static images, rotated in-engine via `sprite.rotation`. No multi-direction rotation sheets are needed.
 
 ## Generation Order
 
 1. Create the RD Pro user style from the ferret reference.
 2. Generate title logo, menu art, and six portraits first.
-3. Generate player ship, ally ship, and core enemy rotations.
+3. Generate player ship, ally ship, and core enemy static sprites.
 4. Generate five terrain tilesets and the first mission background set.
 5. Generate bosses, large props, pickups, and VFX.
 6. Freeze naming, atlas packing, and pivots before code integration.
@@ -171,7 +168,7 @@ Special case:
 Use lowercase snake case:
 
 - `portrait_sable_voss`
-- `ship_player_interceptor_rot8`
+- `ship_player_interceptor`
 - `boss_regent_dreadnought`
 - `tileset_glass_canyon`
 - `bg_nebula_graveyard_far`
@@ -197,4 +194,4 @@ Use the local helper:
 python3 scripts/estimate_rd_costs.py
 ```
 
-The script re-runs the estimate against the live API and uses the same fallback for the current `animation__8_dir_rotation` cost-check failure.
+The script re-runs the estimate against the live API.

@@ -6,14 +6,13 @@
 - TypeScript for gameplay code
 - Vite for dev server and production bundling
 - Phaser Arcade Physics for movement and collisions
-- Tiled for mission layout authoring
 - local JSON / TS config files for all mission, enemy, dialogue, and upgrade data
 
 Rationale:
 
 - Phaser `3.90.0` is the current stable download target on `phaser.io/download/stable`
-- Arcade Physics is enough for a top-down shooter and keeps implementation fast
-- Tiled removes level-shape ambiguity and makes the six missions data-driven
+- Arcade Physics is enough for a vertical-scrolling shooter and keeps implementation fast
+- Data-driven spawn points and wave definitions make the six missions configurable without a map editor
 
 Implementation note:
 
@@ -22,32 +21,45 @@ Implementation note:
 
 ## Resolution and Rendering Baseline
 
-- Internal resolution: `480x270`
-- Display scaling: integer-friendly `FIT`
-- `pixelArt: true`
-- `antialias: false`
-- world camera zoom: `2.5`
+- Internal resolution: `1920x1080` (`DESIGN_WIDTH` / `DESIGN_HEIGHT`)
+- Display scaling: `Phaser.Scale.RESIZE` — canvas matches browser window size
+- `pixelArt: false`
+- `antialias: true`
+- `roundPixels: false`
+- `resolution: clampDpr(devicePixelRatio)`
+- No camera zoom — full screen width is the play area (zoom = 1)
 - target framerate: `60 FPS`
+- Physics: `fixedStep: true`, `fps: 60` for consistent collision at any framerate
 
 Use this Phaser config baseline:
 
 ```ts
+const currentDpr = clampDpr(window.devicePixelRatio || 1);
+
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.WEBGL,
-  width: 480,
-  height: 270,
+  width: DESIGN_WIDTH,
+  height: DESIGN_HEIGHT,
+  parent: "game-container",
   backgroundColor: "#05070b",
-  pixelArt: true,
-  antialias: false,
-  roundPixels: true,
+  disableVisibilityChange: true,
+  fps: {
+    forceSetTimeOut: true,
+  },
+  pixelArt: false,
+  antialias: true,
+  roundPixels: false,
+  resolution: currentDpr,
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   physics: {
     default: "arcade",
     arcade: {
       debug: false,
+      fixedStep: true,
+      fps: 60,
     },
   },
   scene: [
@@ -91,8 +103,8 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
 
 ### GameplayScene
 
-- tilemap and object layers
-- parallax skybox layers
+- procedural starfield backgrounds (3 parallax layers)
+- data-driven spawn points
 - combat systems
 - HUD overlay
 - mission director
@@ -155,9 +167,10 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
 
 ### `AISystem`
 
-- lightweight finite state machines
-- states: `idle`, `patrol`, `strafe`, `charge`, `retreat`, `support`, `dead`
-- no behavior trees; state machines are faster to implement for this scope
+- Phase-based flight state machines in `EnemyShip.ts`
+- States: `enter`, `sweep`, `attack`, `retreat`, `orbit`, `divebomb`
+- 8 distinct AI types: `needle`, `pike`, `bomber`, `turret`, `sniper`, `swarm`, `ace`, `engineer`
+- No behavior trees; state machines are faster to implement for this scope
 
 ### `FXSystem`
 
@@ -201,31 +214,22 @@ Example mission shape:
 
 ## World Construction
 
-Each mission uses one Tiled map with these layers:
+Each mission uses procedural starfield backgrounds (3 parallax layers of Graphics objects) with an optional far-layer nebula overlay at 12% alpha. Spawn points, zones, and world bounds are data-driven from `src/data/maps/placeholderMaps.ts`.
 
-- `ground`
-- `detail`
-- `collision`
-- `props_low`
-- `props_high`
-- `spawn_points`
-- `objective_zones`
-- `checkpoint_zones`
-- `light_anchors`
+Map data uses a 480px reference width; X positions are scaled at runtime via `scale.width / 480`.
 
 Depth rules:
 
 - dynamic actors sort by `y`
-- props on `props_high` render above actors
 - projectiles render above world but below HUD
+- depth constants defined in `src/game/config/layers.ts` (BACKDROP=0 through MENU=90)
 
 ## Movement Model
 
-The game is visually isometric but mechanically top-down.
+Vertical-scroller with auto-scrolling camera. Player ship always faces up, strafes horizontally. Vertical movement is limited to 60% of max speed. No mouse aim rotation -- all player projectiles fire straight up.
 
-- Player motion is screen-plane `x/y`
-- Facing follows mouse aim
-- Ship sprite uses nearest 8-direction frame selection
+- Camera auto-scrolls vertically (scrollY decreases over time), player clamped to viewport bounds
+- Split scaling: `spriteScale = width / SPRITE_REF_WIDTH(900)` for visuals, `speedScale = width / SPEED_REF_WIDTH(480)` for velocities
 - Velocity uses acceleration and damping, not immediate set velocity
 
 Recommended tuning:
@@ -251,8 +255,8 @@ Recommended tuning:
 
 ### Camera
 
-- follow player with `0.08-0.12` lerp
-- look-ahead toward mouse aim
+- camera auto-scrolls vertically (scrollY decreases over time), player clamped to viewport bounds
+- follow player with `0.08-0.12` lerp on horizontal axis
 - temporary boss framing during intros
 - shake on collisions, boss slams, and large kills
 
@@ -324,7 +328,7 @@ src/
 ## QA Checklist
 
 - keyboard-only menu navigation works
-- mouse aim remains accurate after resize
+- ship movement remains accurate after resize
 - save survives reload
 - mission checkpoints restore objective state correctly
 - no mission exceeds `16 ms` average frame time on a mid-tier laptop

@@ -1,0 +1,42 @@
+{
+  "category": "portraits",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "portrait_sable_voss",
+      "path": "public/assets/images/portraits/portrait_sable_voss.png",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "id": "portrait_rook",
+      "path": "public/assets/images/portraits/portrait_rook.png",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "id": "portrait_bram",
+      "path": "public/assets/images/portraits/portrait_bram.png",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "id": "portrait_nova",
+      "path": "public/assets/images/portraits/portrait_nova.png",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "id": "portrait_ops",
+      "path": "public/assets/images/portraits/portrait_ops.png",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "id": "portrait_regent",
+      "path": "public/assets/images/portraits/portrait_regent.png",
+      "w": 192,
+      "h": 192
+    }
+  ]
+}

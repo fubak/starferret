@@ -2,13 +2,78 @@
   "id": "citadel_run",
   "displayName": "Citadel Run",
   "tilemap": "tilemap_citadel_run",
-  "playerSpawn": "spawn_entry",
+  "music": "music_citadel_run",
+  "parallaxKeys": ["bg_citadel_run_far", "bg_citadel_run_mid", "bg_citadel_run_near"],
+  "playerSpawnId": "spawn_entry",
+  "checkpoints": ["cp_outer_wall", "cp_relay_ring", "cp_command_core"],
   "bossId": "regent_dreadnought",
   "bossTriggerZoneId": "boss_zone",
+  "clearReward": 150,
+  "optionalReward": 200,
   "objectives": [
-    { "id": "break_shield_gate", "type": "destroy_target", "target": "shield_gate" },
-    { "id": "destroy_relays", "type": "destroy_target", "target": "relay", "count": 3 },
+    { "id": "break_shield_gate", "type": "kill_group", "target": "static_turret", "count": 6 },
+    { "id": "destroy_relays", "type": "kill_group", "target": "needle_drone", "count": 4 },
+    { "id": "speedrun_trench", "type": "timer", "durationMs": 150000, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "regent_dreadnought" }
   ],
-  "waves": []
+  "waves": [
+    {
+      "id": "wave_1", "trigger": "time", "timeMs": 0,
+      "spawns": [
+        { "enemyId": "needle_drone", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_west"] },
+        { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["trench_left", "trench_right"] }
+      ]
+    },
+    {
+      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 4, "spawnPointIds": ["trench_left", "trench_right"] },
+        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["spawn_north_east"] },
+        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north"] }
+      ]
+    },
+    {
+      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "spawns": [
+        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 1, "spawnPointIds": ["relay_ring"] }
+      ]
+    },
+    {
+      "id": "wave_4", "trigger": "objective", "objectiveId": "break_shield_gate",
+      "spawns": [
+        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["relay_ring"] }
+      ]
+    },
+    {
+      "id": "wave_5", "trigger": "time", "timeMs": 70000,
+      "spawns": [
+        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["relay_ring", "core_center"] },
+        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+      ]
+    },
+    {
+      "id": "wave_6", "trigger": "time", "timeMs": 110000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 4, "spawnPointIds": ["core_wing_left", "core_wing_right"] },
+        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["spawn_north", "core_center"] }
+      ]
+    },
+    {
+      "id": "wave_7", "trigger": "time", "timeMs": 160000,
+      "spawns": [
+        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["core_center", "relay_ring"] },
+        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["core_wing_left", "core_wing_right"] }
+      ]
+    }
+  ]
 }

@@ -1,6 +1,18 @@
 {
   "weapons": [
-    { "id": "twin_blaster", "fireIntervalMs": 120 },
-    { "id": "charge_cannon", "chargeTimeMs": 1100 }
+    { "id": "twin_blaster", "kind": "primary", "fireIntervalMs": 120, "projectileId": "p_blast" },
+    {
+      "id": "charge_cannon",
+      "kind": "charge",
+      "chargeStages": [
+        { "thresholdMs": 0, "projectileId": "p_charge_0", "damage": 12, "splashRadius": 0, "pierce": 0, "speed": 360, "lifetimeMs": 1200, "radius": 6 },
+        { "thresholdMs": 300, "projectileId": "p_charge_1", "damage": 28, "splashRadius": 16, "pierce": 1, "speed": 340, "lifetimeMs": 1300, "radius": 10 },
+        { "thresholdMs": 700, "projectileId": "p_charge_2", "damage": 52, "splashRadius": 24, "pierce": 2, "speed": 320, "lifetimeMs": 1400, "radius": 14 },
+        { "thresholdMs": 1100, "projectileId": "p_charge_3", "damage": 80, "splashRadius": 36, "pierce": 10, "speed": 300, "lifetimeMs": 1500, "radius": 18 }
+      ]
+    },
+    { "id": "missile_swarm", "kind": "support", "cooldownMs": 14000, "projectileId": "p_missile" },
+    { "id": "emp_pulse", "kind": "support", "cooldownMs": 18000 },
+    { "id": "drone_turret", "kind": "support", "cooldownMs": 16000, "projectileId": "p_drone_bolt" }
   ]
 }

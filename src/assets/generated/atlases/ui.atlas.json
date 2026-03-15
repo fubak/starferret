@@ -1,0 +1,24 @@
+{
+  "category": "ui",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "menu_panel_main",
+      "path": "public/assets/images/ui/menu_panel_main.png",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "id": "menu_panel_options",
+      "path": "public/assets/images/ui/menu_panel_options.png",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "id": "ui_crosshair",
+      "path": "public/assets/images/ui/ui_crosshair.png",
+      "w": 64,
+      "h": 64
+    }
+  ]
+}

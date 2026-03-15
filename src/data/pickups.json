@@ -1,7 +1,12 @@
 {
   "pickups": [
-    { "id": "health_small", "value": 20 },
-    { "id": "shield_cell", "value": 25 },
-    { "id": "boost_orb", "value": 35 }
+    { "id": "health_small", "value": 20, "kind": "hull", "lifetimeMs": 8000 },
+    { "id": "health_large", "value": 45, "kind": "hull", "lifetimeMs": 8000 },
+    { "id": "shield_cell", "value": 25, "kind": "shield", "lifetimeMs": 8000 },
+    { "id": "boost_orb", "value": 35, "kind": "boost", "lifetimeMs": 8000 },
+    { "id": "salvage_small", "value": 10, "kind": "salvage", "lifetimeMs": 10000 },
+    { "id": "salvage_large", "value": 25, "kind": "salvage", "lifetimeMs": 10000 },
+    { "id": "support_charge", "value": 3000, "kind": "support", "lifetimeMs": 8000 },
+    { "id": "score_star", "value": 500, "kind": "score", "lifetimeMs": 6000 }
   ]
 }

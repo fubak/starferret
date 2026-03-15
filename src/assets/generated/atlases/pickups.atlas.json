@@ -1,0 +1,12 @@
+{
+  "category": "pickups",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "icon_pickup_salvage_small",
+      "path": "public/assets/images/pickups/icon_pickup_salvage_small.png",
+      "w": 64,
+      "h": 64
+    }
+  ]
+}

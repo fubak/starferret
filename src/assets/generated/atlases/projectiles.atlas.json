@@ -1,0 +1,30 @@
+{
+  "category": "projectiles",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "icon_projectile_charge_core",
+      "path": "public/assets/images/projectiles/icon_projectile_charge_core.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "id": "icon_projectile_missile",
+      "path": "public/assets/images/projectiles/icon_projectile_missile.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "id": "icon_support_drone",
+      "path": "public/assets/images/projectiles/icon_support_drone.png",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "id": "icon_projectile_mine",
+      "path": "public/assets/images/projectiles/icon_projectile_mine.png",
+      "w": 64,
+      "h": 64
+    }
+  ]
+}

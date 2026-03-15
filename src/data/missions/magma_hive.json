@@ -2,13 +2,65 @@
   "id": "magma_hive",
   "displayName": "Magma Hive",
   "tilemap": "tilemap_magma_hive",
-  "playerSpawn": "spawn_entry",
+  "music": "music_magma_hive",
+  "parallaxKeys": ["bg_magma_hive_far", "bg_magma_hive_mid", "bg_magma_hive_near"],
+  "playerSpawnId": "spawn_entry",
+  "checkpoints": ["cp_hive_entry", "cp_reactor_lift", "cp_furnace_chamber"],
   "bossId": "brood_furnace",
   "bossTriggerZoneId": "boss_zone",
+  "clearReward": 120,
+  "optionalReward": 150,
   "objectives": [
-    { "id": "destroy_nests", "type": "destroy_target", "target": "hive_nest", "count": 2 },
+    { "id": "destroy_nests", "type": "kill_group", "target": "scarab_swarm", "count": 8 },
     { "id": "vent_pressure", "type": "timer", "durationMs": 55000 },
+    { "id": "seal_leaks", "type": "kill_group", "target": "bramble_bomber", "count": 2, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "brood_furnace" }
   ],
-  "waves": []
+  "waves": [
+    {
+      "id": "wave_1", "trigger": "time", "timeMs": 0,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 5, "spawnPointIds": ["spawn_north", "spawn_north_east"] }
+      ]
+    },
+    {
+      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "spawns": [
+        { "enemyId": "bramble_bomber", "count": 2, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_west"] }
+      ]
+    },
+    {
+      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 1, "spawnPointIds": ["reactor_center"] },
+        { "enemyId": "bramble_bomber", "count": 2, "spawnPointIds": ["spawn_east"] }
+      ]
+    },
+    {
+      "id": "wave_4", "trigger": "time", "timeMs": 40000,
+      "spawns": [
+        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] },
+        { "enemyId": "scarab_swarm", "count": 5, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["reactor_center", "spawn_north_west"] }
+      ]
+    },
+    {
+      "id": "wave_5", "trigger": "objective", "objectiveId": "destroy_nests",
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 6, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] }
+      ]
+    },
+    {
+      "id": "wave_6", "trigger": "time", "timeMs": 110000,
+      "spawns": [
+        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "scarab_swarm", "count": 6, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["reactor_center"] },
+        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+      ]
+    }
+  ]
 }

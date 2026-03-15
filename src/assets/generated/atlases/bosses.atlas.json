@@ -1,0 +1,12 @@
+{
+  "category": "bosses",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "boss_regent_dreadnought",
+      "path": "public/assets/images/bosses/boss_regent_dreadnought.png",
+      "w": 192,
+      "h": 192
+    }
+  ]
+}

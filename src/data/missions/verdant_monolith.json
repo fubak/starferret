@@ -2,13 +2,63 @@
   "id": "verdant_monolith",
   "displayName": "Verdant Monolith",
   "tilemap": "tilemap_verdant_monolith",
-  "playerSpawn": "spawn_entry",
+  "music": "music_verdant_monolith",
+  "parallaxKeys": ["bg_verdant_monolith_far", "bg_verdant_monolith_mid", "bg_verdant_monolith_near"],
+  "playerSpawnId": "spawn_entry",
+  "checkpoints": ["cp_ruin_entry", "cp_scan_circle", "cp_heart_grove"],
   "bossId": "vine_sentinel",
   "bossTriggerZoneId": "boss_zone",
+  "clearReward": 100,
+  "optionalReward": 140,
   "objectives": [
-    { "id": "disable_towers", "type": "destroy_target", "target": "tower_1", "count": 2 },
+    { "id": "disable_towers", "type": "kill_group", "target": "static_turret", "count": 3 },
     { "id": "defend_relay", "type": "survive", "durationMs": 60000 },
+    { "id": "collect_caches", "type": "kill_group", "target": "scarab_swarm", "count": 6, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "vine_sentinel" }
   ],
-  "waves": []
+  "waves": [
+    {
+      "id": "wave_1", "trigger": "time", "timeMs": 0,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 5, "spawnPointIds": ["spawn_north", "spawn_north_east"] }
+      ]
+    },
+    {
+      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north_west", "spawn_north"] },
+        { "enemyId": "pulse_engineer", "count": 1, "spawnPointIds": ["relay_center"] }
+      ]
+    },
+    {
+      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "spawns": [
+        { "enemyId": "static_turret", "count": 3, "spawnPointIds": ["tower_one", "tower_two"] },
+        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north_east"] }
+      ]
+    },
+    {
+      "id": "wave_4", "trigger": "objective", "objectiveId": "disable_towers",
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 6, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["relay_center", "tower_one"] }
+      ]
+    },
+    {
+      "id": "wave_5", "trigger": "time", "timeMs": 70000,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 6, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["relay_center", "tower_two"] },
+        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] }
+      ]
+    },
+    {
+      "id": "wave_6", "trigger": "time", "timeMs": 110000,
+      "spawns": [
+        { "enemyId": "scarab_swarm", "count": 8, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["relay_center", "tower_one"] },
+        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+      ]
+    }
+  ]
 }

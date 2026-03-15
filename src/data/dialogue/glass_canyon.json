@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Glass Canyon turrets are locking lanes. Stay mobile." },
+    { "speakerId": "nova", "portraitKey": "portrait_nova", "text": "Crystal reflections will mask enemy fire. Trust the reticle, not the color." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "Copy. We crack the burrow boss and keep moving." },
+    { "speakerId": "rook", "portraitKey": "portrait_rook", "text": "Collapse sector opens in under a minute. Don't stall." }
+  ]
+}

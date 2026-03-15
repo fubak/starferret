@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Magma Hive core is destabilizing. Vent pressure before the chamber seals." },
+    { "speakerId": "bram", "portraitKey": "portrait_bram", "text": "Brood Furnace is armored thick. Wait for vent exposure." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "Understood. Keep me supplied and I will crack it." },
+    { "speakerId": "nova", "portraitKey": "portrait_nova", "text": "Heat shimmer will hide flame globs. Stay off straight lines." }
+  ]
+}

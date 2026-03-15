@@ -1,6 +1,8 @@
 {
   "lines": [
-    { "speakerId": "ops", "text": "Captain Sable, enemy incoming fighters at vector 3." },
-    { "speakerId": "sable", "text": "Copy that, locking torpedoes on the first wave." }
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Captain Sable, Border Orbit is hot. Keep the tanker alive." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "Needle drones first, then we cut through to the carrier." },
+    { "speakerId": "rook", "portraitKey": "portrait_rook", "text": "I'll watch your flank while you push center." },
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Command confirms Corsair Carrier signature in the dock lane." }
   ]
 }

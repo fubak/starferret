@@ -1,0 +1,18 @@
+{
+  "category": "branding",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "title_star_ferret",
+      "path": "public/assets/images/branding/title_star_ferret.png",
+      "w": 256,
+      "h": 128
+    },
+    {
+      "id": "menu_keyart_hero",
+      "path": "public/assets/images/branding/menu_keyart_hero.png",
+      "w": 256,
+      "h": 144
+    }
+  ]
+}

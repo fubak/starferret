@@ -3,16 +3,16 @@
 ## Overview
 
 - Working title: `Star Ferret`
-- Genre: isometric-view top-down space shooter with light campaign progression
+- Genre: vertically-scrolling space shooter with light campaign progression
 - Engine: Phaser `v3.90.0`
 - Art source: Retro Diffusion for all visual assets
-- Core fantasy: play a ferret ace pilot in a fast, neon-lit, retro-futurist homage to `Star Fox`, but built around mouse aim and top-down combat
+- Core fantasy: play a ferret ace pilot in a fast, neon-lit, retro-futurist homage to `1942` and `Galaga`-style vertical scrollers, with wave-based combat and boss spectacle
 - Tone: heroic pulp sci-fi, arcade readable, lightly comedic squad chatter, original names and silhouettes only
 
 ## Design Pillars
 
 1. Immediate arcade readability. Every hazard, pickup, projectile, and weak point must read clearly at 4x scale.
-2. Star Fox energy without third-person rails. Banter, squadron identity, barrel rolls, boss spectacle, and mission briefings stay; movement becomes freeform top-down combat inside authored arenas.
+2. Classic vertical shooter energy with modern polish. Banter, squadron identity, barrel rolls, boss spectacle, and mission briefings stay; movement is vertical-scroller combat with auto-scrolling camera.
 3. Retro art with modern rendering. Base assets stay low-res pixel art; lighting, particles, camera work, and hit feedback provide the modern finish.
 4. Small enough to build once. The campaign is six authored missions with heavy system reuse.
 
@@ -44,10 +44,10 @@ The player is `Captain Sable Voss`, a swaggering ferret interceptor pilot who le
 
 | Input | Action |
 | --- | --- |
-| `WASD` | Move ship on the play plane |
-| `Mouse` | Aim weapons and rotate ship facing |
-| `LMB` | Primary blaster |
-| `RMB` hold / release | Charge shot |
+| `WASD` | Move ship (strafe left/right + limited vertical movement at 60% speed) |
+| `Mouse` horizontal | Strafe ship left/right |
+| `LMB` | Primary blaster (fires straight up) |
+| `RMB` hold / release | Charge shot (fires straight up) |
 | `Shift` | Barrel roll / dodge in movement direction |
 | `Space` | Afterburner boost |
 | `E` | Wing support ability |

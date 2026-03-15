@@ -1,0 +1,42 @@
+{
+  "category": "ships",
+  "version": "v1",
+  "frames": [
+    {
+      "id": "ship_player_interceptor_rot8",
+      "path": "public/assets/images/ships/ship_player_interceptor_rot8.png",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "id": "ship_enemy_needle_drone_rot8",
+      "path": "public/assets/images/ships/ship_enemy_needle_drone_rot8.png",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "id": "ship_enemy_pike_interceptor_rot8",
+      "path": "public/assets/images/ships/ship_enemy_pike_interceptor_rot8.png",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "id": "ship_enemy_bramble_bomber_rot8",
+      "path": "public/assets/images/ships/ship_enemy_bramble_bomber_rot8.png",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "id": "ship_enemy_crown_ace_rot8",
+      "path": "public/assets/images/ships/ship_enemy_crown_ace_rot8.png",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "id": "ship_enemy_pulse_engineer_rot8",
+      "path": "public/assets/images/ships/ship_enemy_pulse_engineer_rot8.png",
+      "w": 128,
+      "h": 128
+    }
+  ]
+}

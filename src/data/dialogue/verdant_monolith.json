@@ -1,0 +1,8 @@
+{
+  "lines": [
+    { "speakerId": "ops", "portraitKey": "portrait_ops", "text": "Verdant Monolith signal interference is severe. Expect ambushes." },
+    { "speakerId": "bram", "portraitKey": "portrait_bram", "text": "Relay scan will draw every swarm in range." },
+    { "speakerId": "sable", "portraitKey": "portrait_sable", "text": "Then we hold the circle and burn the sentinel core." },
+    { "speakerId": "nova", "portraitKey": "portrait_nova", "text": "Watch the spore clouds. They kill your speed." }
+  ]
+}
