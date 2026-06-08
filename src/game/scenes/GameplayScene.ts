@@ -39,7 +39,11 @@ export class GameplayScene extends Phaser.Scene {
     const projectiles = new ProjectileManager(this);
     this.projectileManager = projectiles;
     this.combatSystem = new CombatSystem(this, projectiles);
+
+    this.scene.launch("Hud");
+
     this.player = new PlayerShip(this, 240, 200, this.inputService, this.combatSystem);
+    this.player.emitStatsUpdate();
 
     this.missionDirector = new MissionDirector(this);
     this.missionTitle = this.add

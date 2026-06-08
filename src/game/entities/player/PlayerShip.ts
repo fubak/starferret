@@ -21,6 +21,8 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   hull = 100;
   shield = 60;
   armor = 0;
+  maxHull = 100;
+  maxShield = 60;
 
   constructor(
     scene: Phaser.Scene,
@@ -45,6 +47,8 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
       this.scene,
       this.combatSystem.projectileManager,
     );
+
+    this.emitStatsUpdate();
   }
 
   update(time: number, _delta: number) {
@@ -118,6 +122,7 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
       this.emit("player-death", this);
     }
 
+    this.emitStatsUpdate();
     return result.killed;
   }
 
@@ -125,14 +130,16 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     if (this.dead) {
       return;
     }
-    this.hull = Math.min(120, this.hull + amount);
+    this.hull = Math.min(this.maxHull, this.hull + amount);
+    this.emitStatsUpdate();
   }
 
   boostShield(amount: number) {
     if (this.dead) {
       return;
     }
-    this.shield = Math.min(80, this.shield + amount);
+    this.shield = Math.min(this.maxShield, this.shield + amount);
+    this.emitStatsUpdate();
   }
 
   private showDamageFeedback() {
@@ -142,5 +149,17 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
         this.clearTint();
       }
     });
+  }
+
+  emitStatsUpdate(): void {
+    const game = this.scene?.game;
+    if (game?.events) {
+      game.events.emit("player-stats-update", {
+        hull: this.hull,
+        shield: this.shield,
+        maxHull: this.maxHull,
+        maxShield: this.maxShield,
+      });
+    }
   }
 }

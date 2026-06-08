@@ -7,6 +7,7 @@ import { GameplayScene } from "../scenes/GameplayScene";
 import { PauseScene } from "../scenes/PauseScene";
 import { ResultsScene } from "../scenes/ResultsScene";
 import { CreditsScene } from "../scenes/CreditsScene";
+import { HudScene } from "../scenes/HudScene";
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.WEBGL,
@@ -35,5 +36,6 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     PauseScene,
     ResultsScene,
     CreditsScene,
+    HudScene,
   ],
 };
