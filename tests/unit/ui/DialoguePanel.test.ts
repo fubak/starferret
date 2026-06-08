@@ -189,4 +189,79 @@ describe("DialoguePanel", () => {
     expect(mockScene.input.off).toHaveBeenCalledWith("pointerup");
     expect(mockScene.input.once).toHaveBeenCalledWith("pointerup", expect.any(Function));
   });
+
+  it("show([]) does not register pointerup listener and panel.visible remains false", () => {
+    const mockRectangle = {
+      setScrollFactor: vi.fn().mockReturnThis(),
+    };
+    const mockSpeakerText = {
+      setText: vi.fn().mockReturnThis(),
+    };
+    const mockBodyText = {
+      setText: vi.fn().mockReturnThis(),
+    };
+
+    let textCallCount = 0;
+    const mockScene = {
+      add: {
+        rectangle: vi.fn().mockReturnValue(mockRectangle),
+        text: vi.fn().mockImplementation(() => {
+          textCallCount++;
+          return textCallCount === 1 ? mockSpeakerText : mockBodyText;
+        }),
+        existing: vi.fn(),
+      },
+      input: {
+        off: vi.fn(),
+        once: vi.fn(),
+      },
+    };
+
+    const panel = new DialoguePanel(mockScene as any);
+    panel.show([]);
+
+    expect(panel.visible).toBe(false);
+    expect(mockScene.input.once).not.toHaveBeenCalled();
+    expect(mockScene.input.off).toHaveBeenCalledWith("pointerup");
+  });
+
+  it("show(lines) sets speakerText to empty string if speakerId is omitted", () => {
+    const mockRectangle = {
+      setScrollFactor: vi.fn().mockReturnThis(),
+    };
+    const mockSpeakerText = {
+      setText: vi.fn().mockReturnThis(),
+    };
+    const mockBodyText = {
+      setText: vi.fn().mockReturnThis(),
+    };
+
+    let textCallCount = 0;
+    const mockScene = {
+      add: {
+        rectangle: vi.fn().mockReturnValue(mockRectangle),
+        text: vi.fn().mockImplementation(() => {
+          textCallCount++;
+          return textCallCount === 1 ? mockSpeakerText : mockBodyText;
+        }),
+        existing: vi.fn(),
+      },
+      input: {
+        off: vi.fn(),
+        once: vi.fn(),
+      },
+    };
+
+    const panel = new DialoguePanel(mockScene as any);
+    
+    const lines: DialogueLine[] = [
+      { text: "Narrator text without speaker" }
+    ];
+
+    panel.show(lines);
+
+    expect(panel.visible).toBe(true);
+    expect(mockSpeakerText.setText).toHaveBeenCalledWith("");
+    expect(mockBodyText.setText).toHaveBeenCalledWith("Narrator text without speaker");
+  });
 });
