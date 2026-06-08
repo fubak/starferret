@@ -3,3 +3,5 @@ node_modules/
 dist/
 .playwright-mcp
 *.png
+__pycache__/
+gen_sprites.py
