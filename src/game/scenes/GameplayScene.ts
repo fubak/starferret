@@ -9,6 +9,12 @@ import { EnemyAI } from "../ai/EnemyAI";
 import { Pickup } from "../entities/pickups/Pickup";
 import { SaveService } from "../systems/SaveService";
 import { FixedTimestepper } from "../core/FixedTimestepper";
+import {
+  PICKUP_HULL_REPAIR,
+  PICKUP_SALVAGE,
+  PICKUP_SHIELD_BOOST,
+  PLAYER_CONTACT_DAMAGE,
+} from "../config/constants";
 
 export class GameplayScene extends Phaser.Scene {
   private player!: PlayerShip;
@@ -74,23 +80,36 @@ export class GameplayScene extends Phaser.Scene {
 
     const projectileGroup = this.projectileGroup;
     if (projectileGroup) {
-    this.physics.add.overlap(projectileGroup, this.enemies, (projectile, enemySprite) => {
-      const enemy = enemySprite as EnemyShip;
-      this.deactivateProjectile(projectile);
-      const killed = enemy.takeDamage(8);
-      if (killed) {
-        this.missionDirector.incrementObjective("destroy_fighters", 1);
-        this.spawnPickup(enemy.x, enemy.y);
-      }
-    });
+      this.physics.add.overlap(
+        projectileGroup,
+        this.enemies,
+        (projectile, enemySprite) => {
+          const enemy = enemySprite as EnemyShip;
+          this.deactivateProjectile(
+            projectile as Phaser.GameObjects.GameObject,
+          );
+          const damage = (
+            projectile as Phaser.Physics.Arcade.Image
+          ).getData("damage");
+          const killed = enemy.takeDamage(damage);
+          if (killed) {
+            this.missionDirector.incrementObjective("destroy_fighters", 1);
+            this.spawnPickup(enemy.x, enemy.y);
+          }
+        },
+      );
     }
+
+    this.physics.add.overlap(this.player, this.enemies, () => {
+      this.player.takeDamage(PLAYER_CONTACT_DAMAGE);
+    });
 
     this.physics.add.overlap(this.player, this.pickups, (playerSprite, pickupSprite) => {
       const pickup = pickupSprite as Pickup;
       pickup.disableBody(true, true);
-      this.player.healHull(10);
-      this.player.boostShield(6);
-      this.saveService.addSalvage(12);
+      this.player.healHull(PICKUP_HULL_REPAIR);
+      this.player.boostShield(PICKUP_SHIELD_BOOST);
+      this.saveService.addSalvage(PICKUP_SALVAGE);
       this.updateSalvageDisplay();
     });
 

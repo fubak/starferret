@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { PLAYER_BLASTER_DAMAGE } from "../config/constants";
 import { PlayerShip } from "../entities/player/PlayerShip";
 import { ProjectileManager } from "./ProjectileManager";
 
@@ -26,7 +27,7 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
       angle,
       speed: 420,
       lifetime: 1100,
-      damage: 8,
+      damage: PLAYER_BLASTER_DAMAGE,
     });
     this.shotCount += 1;
     this.emit("fire", this.shotCount);

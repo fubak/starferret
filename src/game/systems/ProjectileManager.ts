@@ -28,6 +28,7 @@ export class ProjectileManager {
     sprite.setActive(true).setVisible(true);
     sprite.setPosition(config.x, config.y);
     sprite.setRotation(config.angle);
+    sprite.setData("damage", config.damage);
     const velocity = this.scene.physics.velocityFromRotation(config.angle, config.speed);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(velocity.x, velocity.y);
