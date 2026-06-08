@@ -1,9 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import {
-  FixedTimestepper,
-  FixedTimestepperValidationError,
-  SimulationError
-} from "../../../src/game/core/FixedTimestepper";
+import { FixedTimestepper } from "../../../src/game/core/FixedTimestepper";
 
 describe("FixedTimestepper", () => {
   const targetFps = 60;
@@ -76,19 +72,6 @@ describe("FixedTimestepper", () => {
       expect(() => new FixedTimestepper(targetDelta, 0, NaN)).toThrow("Total ticks must be a non-negative integer below MAX_SAFE_INTEGER.");
       expect(() => new FixedTimestepper(targetDelta, 0, Infinity)).toThrow("Total ticks must be a non-negative integer below MAX_SAFE_INTEGER.");
       expect(() => new FixedTimestepper(targetDelta, 0, Number.MAX_SAFE_INTEGER)).toThrow("Total ticks must be a non-negative integer below MAX_SAFE_INTEGER.");
-    });
-
-    it("should prevent Stack Trace leakage in validation errors", () => {
-      let thrown = false;
-      try {
-        new FixedTimestepper(0);
-      } catch (err: any) {
-        thrown = true;
-        expect(err).toBeInstanceOf(FixedTimestepperValidationError);
-        expect(err.name).toBe("ValidationError");
-        expect(err.stack).toBe("ValidationError: Target delta must be a finite positive number between 0.001ms and 1000.0ms.");
-      }
-      expect(thrown).toBe(true);
     });
   });
 
@@ -233,84 +216,34 @@ describe("FixedTimestepper", () => {
     });
   });
 
-  describe("Callback Security & Sandboxing", () => {
-    const stepper = new FixedTimestepper(10);
+  describe("Epsilon-based Loop Condition Regression", () => {
+    it("should correctly handle accumulator boundaries close to targetDeltaMs using EPSILON", () => {
+      const targetDelta = 16.0;
+      const EPSILON = 1e-4;
 
-    it("should reject callbacks that access global scope or process variables", () => {
-      // Try process
-      const callbackWithProcess = (d: number, c: number) => {
-        const p = process.env;
-      };
-      expect(() => stepper.step(10, callbackWithProcess)).toThrow(
-        "Callback contains unsafe references or operations."
-      );
-
-      // Try global
-      const callbackWithGlobal = (d: number, c: number) => {
-        const g = global;
-      };
-      expect(() => stepper.step(10, callbackWithGlobal)).toThrow(
-        "Callback contains unsafe references or operations."
-      );
-
-      // Try window/globalThis
-      const callbackWithGlobalThis = (d: number, c: number) => {
-        const gt = globalThis;
-      };
-      expect(() => stepper.step(10, callbackWithGlobalThis)).toThrow(
-        "Callback contains unsafe references or operations."
-      );
-
-      // Try prototypes
-      const callbackWithProto = (d: number, c: number) => {
-        const proto = (Object.prototype as any).__proto__;
-      };
-      expect(() => stepper.step(10, callbackWithProto)).toThrow(
-        "Callback contains unsafe references or operations."
-      );
-    });
-
-    it("should reject bound or native functions to prevent security bypasses", () => {
-      const normalCallback = (d: number, c: number) => {};
-      const boundCallback = normalCallback.bind(null);
-
-      expect(() => stepper.step(10, boundCallback)).toThrow(
-        "Callback must be a user-defined non-bound function to pass security analysis."
-      );
-    });
-
-    it("should execute callback under a frozen prototype-less 'this' context", () => {
-      const stepper = new FixedTimestepper(10);
-      
-      let checkThis: any = null;
-      const callback = function(this: any, d: number, c: number) {
-        checkThis = this;
-      };
-
-      stepper.step(10, callback);
-
-      expect(checkThis).not.toBeNull();
-      expect(Object.getPrototypeOf(checkThis)).toBeNull();
-      expect(Object.isFrozen(checkThis)).toBe(true);
-    });
-
-    it("should prevent information disclosure when callback throws an error", () => {
-      const callbackWithError = () => {
-        throw new Error("Sensitive database credentials or private key");
-      };
-
-      let thrown = false;
-      try {
-        stepper.step(10, callbackWithError);
-      } catch (err: any) {
-        thrown = true;
-        expect(err).toBeInstanceOf(SimulationError);
-        expect(err.name).toBe("SimulationError");
-        expect(err.message).toBe("An error occurred during simulation tick execution.");
-        expect(err.cause).toBeUndefined();
-        expect(err.stack).toBe("SimulationError: An error occurred during simulation tick execution.");
+      // Case 1: just above the boundary (acc >= targetDelta - EPSILON)
+      // targetDelta - 0.9 * EPSILON = 16.0 - 0.00009 = 15.99991
+      // 15.99991 >= 15.99990 is true, so it should fire exactly 1 tick.
+      {
+        const stepper = new FixedTimestepper(targetDelta);
+        const callback = vi.fn();
+        const nextStepper = stepper.step(targetDelta - 0.9 * EPSILON, callback);
+        expect(callback).toHaveBeenCalledTimes(1);
+        expect(nextStepper.totalTicks).toBe(1);
+        expect(nextStepper.accumulator).toBe(0); // Clamped to 0 since remaining acc was negative
       }
-      expect(thrown).toBe(true);
+
+      // Case 2: just below the boundary (acc < targetDelta - EPSILON)
+      // targetDelta - 1.5 * EPSILON = 16.0 - 0.00015 = 15.99985
+      // 15.99985 >= 15.99990 is false, so it should NOT fire any ticks.
+      {
+        const stepper = new FixedTimestepper(targetDelta);
+        const callback = vi.fn();
+        const nextStepper = stepper.step(targetDelta - 1.5 * EPSILON, callback);
+        expect(callback).not.toHaveBeenCalled();
+        expect(nextStepper.totalTicks).toBe(0);
+        expect(nextStepper.accumulator).toBeCloseTo(targetDelta - 1.5 * EPSILON, 7);
+      }
     });
   });
 

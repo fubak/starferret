@@ -9,6 +9,7 @@ import { EnemyAI } from "../ai/EnemyAI";
 import { Pickup } from "../entities/pickups/Pickup";
 import { SaveService } from "../systems/SaveService";
 import { FixedTimestepper } from "../core/FixedTimestepper";
+import { UIBuilder } from "../systems/UIBuilder";
 import {
   PICKUP_HULL_REPAIR,
   PICKUP_SALVAGE,
@@ -16,13 +17,22 @@ import {
   PLAYER_CONTACT_DAMAGE,
 } from "../config/constants";
 
+export class HudScene extends Phaser.Scene {
+  constructor() {
+    super("Hud");
+  }
+}
+
 export class GameplayScene extends Phaser.Scene {
   private player!: PlayerShip;
   private inputService!: InputService;
   private combatSystem!: CombatSystem;
   private missionDirector!: MissionDirector;
   private missionTitle!: Phaser.GameObjects.Text;
-  private objectiveTexts: Phaser.GameObjects.Text[] = [];
+  private uiBuilder!: UIBuilder;
+  private objectiveContainer!: Phaser.GameObjects.Container;
+  private maxHull!: number;
+  private maxShield!: number;
   private enemies!: Phaser.Physics.Arcade.Group;
   private pickups!: Phaser.Physics.Arcade.Group;
   private projectileManager?: ProjectileManager;
@@ -40,11 +50,16 @@ export class GameplayScene extends Phaser.Scene {
     this.projectileManager = projectiles;
     this.combatSystem = new CombatSystem(this, projectiles);
     this.player = new PlayerShip(this, 240, 200, this.inputService, this.combatSystem);
+    this.maxHull = this.player.hull;
+    this.maxShield = this.player.shield;
 
     this.missionDirector = new MissionDirector(this);
-    this.missionTitle = this.add
-      .text(12, 12, "", { fontSize: "18px", color: "#f3c969" })
-      .setScrollFactor(0);
+    this.uiBuilder = new UIBuilder(this);
+    const hudRefs = this.uiBuilder.buildHUD();
+    this.missionTitle = hudRefs.missionTitle;
+    this.salvageText = hudRefs.salvageText;
+    this.objectiveContainer = hudRefs.objectiveContainer;
+
     this.missionDirector.on("missionstart", (mission: any) => {
       this.missionTitle.setText(mission.displayName);
       this.renderObjectives(this.missionDirector.getObjectives());
@@ -55,9 +70,6 @@ export class GameplayScene extends Phaser.Scene {
     });
 
     this.saveService = new SaveService();
-    this.salvageText = this.add
-      .text(360, 12, "", { fontSize: "14px", color: "#f3c969" })
-      .setScrollFactor(0);
     this.updateSalvageDisplay();
 
     this.missionDirector.loadMission("border_orbit");
@@ -102,6 +114,7 @@ export class GameplayScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.enemies, () => {
       this.player.takeDamage(PLAYER_CONTACT_DAMAGE);
+      this.emitPlayerStats();
     });
 
     this.physics.add.overlap(this.player, this.pickups, (playerSprite, pickupSprite) => {
@@ -111,10 +124,22 @@ export class GameplayScene extends Phaser.Scene {
       this.player.boostShield(PICKUP_SHIELD_BOOST);
       this.saveService.addSalvage(PICKUP_SALVAGE);
       this.updateSalvageDisplay();
+      this.emitPlayerStats();
     });
 
     this.timestepper = new FixedTimestepper(1000 / 60);
     this.spawnWave();
+
+    this.emitPlayerStats();
+
+    try {
+      if (!this.scene.manager.getScene("Hud")) {
+        this.scene.manager.add("Hud", HudScene, false);
+      }
+      this.scene.launch("Hud");
+    } catch (err) {
+      console.warn("Failed to launch HudScene:", err);
+    }
   }
 
   update(time: number, delta: number) {
@@ -178,17 +203,7 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   private renderObjectives(objectives: ObjectiveStatus[]) {
-    this.objectiveTexts.forEach((text) => text.destroy());
-    this.objectiveTexts = [];
-    objectives.forEach((objective, index) => {
-      const line = `${objective.completed ? "[x]" : "[ ]"} ${objective.name}${
-        objective.target ? ` (${objective.progress}/${objective.target})` : ""
-      }`;
-      const text = this.add
-        .text(12, 40 + index * 16, line, { fontSize: "14px", color: "#ffffff" })
-        .setScrollFactor(0);
-      this.objectiveTexts.push(text);
-    });
+    this.uiBuilder.renderObjectives(this.objectiveContainer, objectives);
   }
 
   private deactivateProjectile(projectile: Phaser.GameObjects.GameObject) {
@@ -201,5 +216,14 @@ export class GameplayScene extends Phaser.Scene {
   private updateSalvageDisplay() {
     const data = this.saveService.load();
     this.salvageText.setText(`Salvage: ${data.salvage}`);
+  }
+
+  private emitPlayerStats() {
+    this.game.events.emit("player-stats-update", {
+      hull: this.player.hull,
+      shield: this.player.shield,
+      maxHull: this.maxHull,
+      maxShield: this.maxShield,
+    });
   }
 }
