@@ -44,6 +44,7 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   create() {
+    this.add.image(240, 135, "bg_stars").setScrollFactor(0).setDepth(-1);
     this.inputService = new InputService(this);
     const projectiles = new ProjectileManager(this);
     this.projectileManager = projectiles;
