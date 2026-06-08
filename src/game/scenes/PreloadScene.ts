@@ -6,9 +6,21 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    this.add.text(20, 20, "Loading assets...", { color: "#f3c969" });
-    this.time.delayedCall(500, () => {
-      this.scene.start("MainMenu");
+    const bar = this.add.graphics();
+    this.load.on("progress", (v: number) => {
+      bar.clear();
+      bar.fillStyle(0x4fe3d6);
+      bar.fillRect(80, 127, Math.floor(320 * v), 16);
     });
+
+    this.load.image("bg_stars", "assets/sprites/bg_stars.png");
+    this.load.image("ship_enemy_pike", "assets/sprites/ship_enemy_pike.png");
+    this.load.image("pickup_health", "assets/sprites/pickup_health.png");
+    this.load.image("pickup_shield", "assets/sprites/pickup_shield.png");
+    this.load.image("pickup_boost", "assets/sprites/pickup_boost.png");
+  }
+
+  create() {
+    this.scene.start("MainMenu");
   }
 }

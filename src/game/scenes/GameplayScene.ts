@@ -11,6 +11,7 @@ import { FixedTimestepper } from "../core/FixedTimestepper";
 import { UIBuilder } from "../systems/UIBuilder";
 import { SpawnSystem } from "../systems/SpawnSystem";
 import { CollisionSystem } from "../systems/CollisionSystem";
+import { WaveScheduler } from "../systems/WaveScheduler";
 import {
   PICKUP_HULL_REPAIR,
   PICKUP_SALVAGE,
@@ -36,6 +37,7 @@ export class GameplayScene extends Phaser.Scene {
   private timestepper!: FixedTimestepper;
   private spawnSystem!: SpawnSystem;
   private collisionSystem!: CollisionSystem;
+  private waveScheduler?: WaveScheduler;
 
   constructor() {
     super("Gameplay");
@@ -107,17 +109,12 @@ export class GameplayScene extends Phaser.Scene {
 
     const mission = this.missionDirector.getCurrentMission();
     if (mission && mission.waves.length > 0) {
-      this.spawnSystem.spawnWave(mission.waves[0]);
+      this.waveScheduler = new WaveScheduler(this, mission.waves, this.spawnSystem);
     } else {
       this.spawnSystem.spawnEnemy("needle_drone", 80, 40);
       this.spawnSystem.spawnEnemy("needle_drone", 360, 40);
       this.spawnSystem.spawnEnemy("needle_drone", 200, 20);
     }
-    this.time.addEvent({
-      delay: 5000,
-      loop: true,
-      callback: () => this.spawnSystem.spawnEnemy("needle_drone", 50 + Math.random() * 380, 10),
-    });
 
     this.emitPlayerStats();
 
@@ -125,6 +122,7 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    this.waveScheduler?.update(delta);
     this.timestepper = this.timestepper.step(delta, (fixedDelta, _tickCount) => {
       this.player.update(time, fixedDelta);
 
@@ -138,7 +136,7 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   private spawnPickup(x: number, y: number) {
-    const pickup = this.pickups.get(x, y, "ui_panel") as Pickup;
+    const pickup = this.pickups.get(x, y, "pickup_health") as Pickup;
     if (!pickup) {
       return;
     }
