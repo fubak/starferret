@@ -25,6 +25,10 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
         player.healHull(Math.floor(this.pickupValue / 2));
         player.boostShield(Math.ceil(this.pickupValue / 2));
         break;
+      default: {
+        const _: never = this.pickupType;
+        throw new Error('Unknown pickupType: ' + _);
+      }
     }
   }
 }
