@@ -116,9 +116,8 @@ export class GameplayScene extends Phaser.Scene {
       this.spawnSystem.spawnEnemy("needle_drone", 200, 20);
     }
 
-    this.emitPlayerStats();
-
     this.scene.launch("Hud");
+    this.emitPlayerStats();
   }
 
   update(time: number, delta: number) {
