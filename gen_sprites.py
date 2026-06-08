@@ -163,24 +163,24 @@ PLAYER_GRID: List[str] = [
     "   DOOOOOO     D D     OOOOOOD  ",
     # 19
     "    DOOOO      D D      OOOOD   ",
-    # 20  rear body
-    "     DOO       D D       OOD    ",
-    # 21
-    "      D        D D        D     ",
-    # 22  engine top brace
-    "     DDD      DDD DDD      DDD  ",
-    # 23  dual engine nozzles
-    "    DEED     DEED DEED     DEED ",
-    # 24
-    "    DEED    DEEED DEEED    DEED ",
-    # 25  inner bright
-    "   EEEEEE  DEEEED DEEEED  EEEEEE",
-    # 26
-    "   EEEEEE DEEEEED DEEEEED EEEEEE",
-    # 27  glow
-    "  EEEEEEE EEEEEEEEEEEEE EEEEEEE ",
+    # 20  rear body taper
+    "      DO        D D        OD   ",
+    # 21  engine shoulders (dark frame)
+    "     DDD      D D D      DDD    ",
+    # 22  top of dual nozzles (dark rim + E)
+    "    DDEED    D D D D    DEEDD   ",
+    # 23
+    "    DEEED   D  D D  D   DEEED   ",
+    # 24  bright engine cores
+    "   DEEEED   D  D D  D   DEEEED  ",
+    # 25
+    "   EEEEEE  DD  D D  DD  EEEEEE  ",
+    # 26  strong bottom glow
+    "  EEEEEEE  E   D D   E  EEEEEEE ",
+    # 27
+    "  EEEEEEEE E   D D   E EEEEEEEE ",
     # 28
-    "   EEEEEEEEEEEEEEEEEEEEEEEEEE   ",
+    "   EEEEEEEEEEEEEEEEEEEEEEEEEEE  ",
     # 29
     "    EEEEEEEEEEEEEEEEEEEEEEEE    ",
     # 30
@@ -251,20 +251,20 @@ NEEDLE_GRID: List[str] = [
     "             KRRRRRRRRK         ",
     # 21
     "              KRRRRRRRK         ",
-    # 22  strong taper
+    # 22  strong taper (center column 15)
     "               KRRRRRK          ",
     # 23
     "                KRRRK           ",
     # 24
     "                 KRK            ",
-    # 25  red point begins
-    "                  R             ",
+    # 25  red point (exactly column 15)
+    "               R                ",
     # 26
-    "                  R             ",
-    # 27  final red tip pixel
-    "                  R             ",
-    # 28  dark point cap
-    "                  K             ",
+    "               R                ",
+    # 27  final red tip
+    "               R                ",
+    # 28  dark cap at tip
+    "               K                ",
     # 29
     "                                ",
     # 30

@@ -10,7 +10,7 @@ import { CreditsScene } from "../scenes/CreditsScene";
 import { HudScene } from "../scenes/HudScene";
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
-  type: Phaser.WEBGL,
+  type: Phaser.AUTO,
   width: 480,
   height: 270,
   backgroundColor: "#05070b",
