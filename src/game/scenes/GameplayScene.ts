@@ -5,6 +5,7 @@ import { ProjectileManager } from "../systems/ProjectileManager";
 import { CombatSystem } from "../systems/CombatSystem";
 import { MissionDirector, ObjectiveStatus } from "../systems/MissionDirector";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
+import { EnemyAI } from "../ai/EnemyAI";
 import { Pickup } from "../entities/pickups/Pickup";
 import { SaveService } from "../systems/SaveService";
 import { FixedTimestepper } from "../core/FixedTimestepper";
@@ -100,6 +101,13 @@ export class GameplayScene extends Phaser.Scene {
   update(time: number, delta: number) {
     this.timestepper = this.timestepper.step(delta, (fixedDelta, tickCount) => {
       this.player.update(time, fixedDelta);
+      
+      this.enemies.getChildren().forEach((enemyObj) => {
+        const enemy = enemyObj as EnemyShip;
+        if (enemy.active && enemy.ai) {
+          enemy.ai.update(fixedDelta, { x: this.player.x, y: this.player.y });
+        }
+      });
     });
   }
 
@@ -127,6 +135,10 @@ export class GameplayScene extends Phaser.Scene {
     enemy.setActive(true).setVisible(true);
     enemy.body.enable = true;
     enemy.hp = 20;
+
+    // Initialize/Reset the AI with alternating types for gameplay variety
+    const aiType = this.enemies.countActive(true) % 2 === 0 ? "needle" : "pike";
+    enemy.ai = new EnemyAI(aiType, enemy);
   }
 
   private get projectileGroup() {
