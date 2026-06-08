@@ -23,6 +23,7 @@ export class DialoguePanel extends Phaser.GameObjects.Container {
   }
 
   show(lines: DialogueLine[]): void {
+    this.scene.input.off('pointerup')
     this.lines = lines
     this.lineIndex = 0
     this.setVisible(true)
@@ -45,6 +46,7 @@ export class DialoguePanel extends Phaser.GameObjects.Container {
   }
 
   hide(): void {
+    this.scene.input.off('pointerup')
     this.setVisible(false)
     this.lines = []
     this.lineIndex = 0

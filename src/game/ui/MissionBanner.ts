@@ -14,6 +14,7 @@ export class MissionBanner extends Phaser.GameObjects.Container {
   }
 
   show(missionName: string): void {
+    this.scene.tweens.killTweensOf(this)
     this.label.setText(missionName)
     this.setY(-40)
     this.scene.tweens.add({
