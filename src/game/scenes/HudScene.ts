@@ -29,5 +29,7 @@ export class HudScene extends Phaser.Scene {
 
   shutdown(): void {
     this.game.events.off("player-stats-update", undefined, this);
+    // @ts-expect-error - shutdown is a Phaser lifecycle hook present at runtime on Scene but not declared for super call in types
+    super.shutdown();
   }
 }

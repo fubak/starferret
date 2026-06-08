@@ -123,4 +123,36 @@ describe("HealthBar", () => {
     expect(rects[1].w).toBe(0);
     expect(rects[3].w).toBe(0);
   });
+
+  it("setMaxValues updates internal max and re-renders current values clamped to new max; subsequent setValues use new max", () => {
+    const bar = new HealthBar({
+      scene: mockScene,
+      x: 8,
+      y: 254,
+      width: 120,
+      maxHull: 100,
+      maxShield: 60,
+    });
+    // initial ctor rendered full; set a mid value first
+    fillRectCalls.length = 0;
+    mockGraphics.clear.mockClear();
+    bar.setValues(50, 30); // 50% hull, 50% shield
+    // now bump max (e.g. upgrade), currents unchanged -> proportions halve
+    fillRectCalls.length = 0;
+    mockGraphics.clear.mockClear();
+    bar.setMaxValues(200, 120);
+    let rects = fillRectCalls.slice(-4);
+    // 50/200 *120 = 30 ; 30/120 *120 = 30
+    expect(rects[1].w).toBe(30); // hull fill
+    expect(rects[3].w).toBe(30); // shield fill
+
+    // setValues now uses the updated max for proportion calc
+    fillRectCalls.length = 0;
+    mockGraphics.clear.mockClear();
+    bar.setValues(100, 60);
+    rects = fillRectCalls.slice(-4);
+    // 100/200 *120=60 ; 60/120*120=60
+    expect(rects[1].w).toBe(60);
+    expect(rects[3].w).toBe(60);
+  });
 });
