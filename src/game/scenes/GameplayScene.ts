@@ -5,11 +5,12 @@ import { ProjectileManager } from "../systems/ProjectileManager";
 import { CombatSystem } from "../systems/CombatSystem";
 import { MissionDirector, ObjectiveStatus } from "../systems/MissionDirector";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
-import { EnemyAI } from "../ai/EnemyAI";
 import { Pickup } from "../entities/pickups/Pickup";
 import { SaveService } from "../systems/SaveService";
 import { FixedTimestepper } from "../core/FixedTimestepper";
 import { UIBuilder } from "../systems/UIBuilder";
+import { SpawnSystem } from "../systems/SpawnSystem";
+import { CollisionSystem } from "../systems/CollisionSystem";
 import {
   PICKUP_HULL_REPAIR,
   PICKUP_SALVAGE,
@@ -39,6 +40,8 @@ export class GameplayScene extends Phaser.Scene {
   private saveService!: SaveService;
   private salvageText!: Phaser.GameObjects.Text;
   private timestepper!: FixedTimestepper;
+  private spawnSystem!: SpawnSystem;
+  private collisionSystem!: CollisionSystem;
 
   constructor() {
     super("Gameplay");
@@ -90,45 +93,37 @@ export class GameplayScene extends Phaser.Scene {
       classType: Pickup,
     });
 
-    const projectileGroup = this.projectileGroup;
-    if (projectileGroup) {
-      this.physics.add.overlap(
-        projectileGroup,
-        this.enemies,
-        (projectile, enemySprite) => {
-          const enemy = enemySprite as EnemyShip;
-          this.deactivateProjectile(
-            projectile as Phaser.GameObjects.GameObject,
-          );
-          const damage = (
-            projectile as Phaser.Physics.Arcade.Image
-          ).getData("damage");
-          const killed = enemy.takeDamage(damage);
-          if (killed) {
-            this.missionDirector.incrementObjective("destroy_fighters", 1);
-            this.spawnPickup(enemy.x, enemy.y);
-          }
-        },
-      );
-    }
-
-    this.physics.add.overlap(this.player, this.enemies, () => {
-      this.player.takeDamage(PLAYER_CONTACT_DAMAGE);
-      this.emitPlayerStats();
+    this.spawnSystem = new SpawnSystem(this, this.enemies);
+    this.collisionSystem = new CollisionSystem(this, {
+      player: this.player,
+      enemies: this.enemies,
+      pickups: this.pickups,
+      projectileManager: this.projectileManager!,
+      missionDirector: this.missionDirector,
+      saveService: this.saveService,
+      onEnemyKilled: (x, y) => this.spawnPickup(x, y),
+      onPickupCollected: () => {
+        this.updateSalvageDisplay();
+        this.emitPlayerStats();
+      },
     });
-
-    this.physics.add.overlap(this.player, this.pickups, (playerSprite, pickupSprite) => {
-      const pickup = pickupSprite as Pickup;
-      pickup.disableBody(true, true);
-      this.player.healHull(PICKUP_HULL_REPAIR);
-      this.player.boostShield(PICKUP_SHIELD_BOOST);
-      this.saveService.addSalvage(PICKUP_SALVAGE);
-      this.updateSalvageDisplay();
-      this.emitPlayerStats();
-    });
+    this.collisionSystem.register();
 
     this.timestepper = new FixedTimestepper(1000 / 60);
-    this.spawnWave();
+
+    const mission = this.missionDirector.getCurrentMission();
+    if (mission && mission.waves.length > 0) {
+      this.spawnSystem.spawnWave(mission.waves[0]);
+    } else {
+      this.spawnSystem.spawnEnemy("needle_drone", 80, 40);
+      this.spawnSystem.spawnEnemy("needle_drone", 360, 40);
+      this.spawnSystem.spawnEnemy("needle_drone", 200, 20);
+    }
+    this.time.addEvent({
+      delay: 5000,
+      loop: true,
+      callback: () => this.spawnSystem.spawnEnemy("needle_drone", 50 + Math.random() * 380, 10),
+    });
 
     this.emitPlayerStats();
 
@@ -143,9 +138,9 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    this.timestepper = this.timestepper.step(delta, (fixedDelta, tickCount) => {
+    this.timestepper = this.timestepper.step(delta, (fixedDelta, _tickCount) => {
       this.player.update(time, fixedDelta);
-      
+
       this.enemies.getChildren().forEach((enemyObj) => {
         const enemy = enemyObj as EnemyShip;
         if (enemy.active && enemy.ai) {
@@ -153,42 +148,6 @@ export class GameplayScene extends Phaser.Scene {
         }
       });
     });
-  }
-
-  private spawnWave() {
-    const positions = [
-      { x: 80, y: 40 },
-      { x: 360, y: 40 },
-      { x: 200, y: 20 },
-    ];
-    positions.forEach((pos) => this.spawnEnemy(pos.x, pos.y));
-    this.time.addEvent({
-      delay: 4000,
-      loop: true,
-      callback: () => {
-        this.spawnEnemy(50 + Math.random() * 380, 10);
-      },
-    });
-  }
-
-  private spawnEnemy(x: number, y: number) {
-    const enemy = this.enemies.get(x, y, "ship_enemy_needle") as EnemyShip;
-    if (!enemy) {
-      return;
-    }
-    enemy.setActive(true).setVisible(true);
-    if (enemy.body) {
-      enemy.body.enable = true;
-    }
-    enemy.hp = 20;
-
-    // Initialize/Reset the AI with alternating types for gameplay variety
-    const aiType = this.enemies.countActive(true) % 2 === 0 ? "needle" : "pike";
-    enemy.ai = new EnemyAI(aiType, enemy);
-  }
-
-  private get projectileGroup() {
-    return this.combatSystem?.projectileManager.groupRef ?? null;
   }
 
   private spawnPickup(x: number, y: number) {
@@ -204,13 +163,6 @@ export class GameplayScene extends Phaser.Scene {
 
   private renderObjectives(objectives: ObjectiveStatus[]) {
     this.uiBuilder.renderObjectives(this.objectiveContainer, objectives);
-  }
-
-  private deactivateProjectile(projectile: Phaser.GameObjects.GameObject) {
-    const sprite = projectile as Phaser.Physics.Arcade.Image;
-    sprite.setActive(false).setVisible(false);
-    const body = sprite.body as Phaser.Physics.Arcade.Body;
-    body.stop();
   }
 
   private updateSalvageDisplay() {
