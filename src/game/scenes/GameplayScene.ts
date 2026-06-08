@@ -7,6 +7,7 @@ import { MissionDirector, ObjectiveStatus } from "../systems/MissionDirector";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
 import { Pickup } from "../entities/pickups/Pickup";
 import { SaveService } from "../systems/SaveService";
+import { FixedTimestepper } from "../core/FixedTimestepper";
 
 export class GameplayScene extends Phaser.Scene {
   private player!: PlayerShip;
@@ -20,6 +21,7 @@ export class GameplayScene extends Phaser.Scene {
   private projectileManager?: ProjectileManager;
   private saveService!: SaveService;
   private salvageText!: Phaser.GameObjects.Text;
+  private timestepper!: FixedTimestepper;
 
   constructor() {
     super("Gameplay");
@@ -91,11 +93,14 @@ export class GameplayScene extends Phaser.Scene {
       this.updateSalvageDisplay();
     });
 
+    this.timestepper = new FixedTimestepper(1000 / 60);
     this.spawnWave();
   }
 
   update(time: number, delta: number) {
-    this.player.update(time, delta);
+    this.timestepper = this.timestepper.step(delta, (fixedDelta, tickCount) => {
+      this.player.update(time, fixedDelta);
+    });
   }
 
   private spawnWave() {
