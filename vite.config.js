@@ -9,4 +9,7 @@ export default defineConfig({
       input: "/index.html",
     },
   },
+  test: {
+    include: ["tests/**/*.test.ts"],
+  },
 });
