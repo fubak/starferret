@@ -42,7 +42,7 @@ let safeToString: (this: Function) => string;
 try {
   safeToString = Function.prototype.toString;
 } catch (e) {
-  safeToString = (fn: Function) => fn + '';
+  safeToString = function(this: Function) { return this + ''; };
 }
 
 // Robust fallback to retrieve unmodified toString in Node.js
@@ -70,7 +70,7 @@ try {
       iframe.style.display = 'none';
       document.body.appendChild(iframe);
       if (iframe.contentWindow) {
-        const cleanToString = iframe.contentWindow.Function.prototype.toString;
+        const cleanToString = (iframe.contentWindow as any).Function.prototype.toString;
         if (typeof cleanToString === 'function') {
           safeToString = cleanToString;
         }

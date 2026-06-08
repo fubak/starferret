@@ -5,7 +5,7 @@ import {
   MAX_POOL_SIZE,
   PoolManager,
   type PoolEntity,
-} from "../../../src/game/core/PoolManager.ts";
+} from "../../../src/game/core/PoolManager";
 
 class MockEntity implements PoolEntity {
   id: string;

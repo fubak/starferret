@@ -45,12 +45,12 @@ export class GameplayScene extends Phaser.Scene {
     this.missionTitle = this.add
       .text(12, 12, "", { fontSize: "18px", color: "#f3c969" })
       .setScrollFactor(0);
-    this.missionDirector.on("missionstart", (mission) => {
+    this.missionDirector.on("missionstart", (mission: any) => {
       this.missionTitle.setText(mission.displayName);
       this.renderObjectives(this.missionDirector.getObjectives());
     });
-    this.missionDirector.on("objectiveupdate", (objectives) => this.renderObjectives(objectives));
-    this.missionDirector.on("objectivecomplete", (obj) => {
+    this.missionDirector.on("objectiveupdate", (objectives: ObjectiveStatus[]) => this.renderObjectives(objectives));
+    this.missionDirector.on("objectivecomplete", (obj: any) => {
       this.add.text(12, 190, `Objective complete: ${obj.name}`, { color: "#4fe3d6" }).setScrollFactor(0).setDepth(80);
     });
 
@@ -65,7 +65,7 @@ export class GameplayScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.cameras.main.setBounds(0, 0, 640, 360);
 
-    this.input.keyboard.once("keydown-ESC", () => {
+    this.input.keyboard?.once("keydown-ESC", () => {
       this.scene.launch("Pause");
       this.scene.pause();
     });
@@ -152,7 +152,9 @@ export class GameplayScene extends Phaser.Scene {
       return;
     }
     enemy.setActive(true).setVisible(true);
-    enemy.body.enable = true;
+    if (enemy.body) {
+      enemy.body.enable = true;
+    }
     enemy.hp = 20;
 
     // Initialize/Reset the AI with alternating types for gameplay variety
@@ -170,7 +172,9 @@ export class GameplayScene extends Phaser.Scene {
       return;
     }
     pickup.setActive(true).setVisible(true);
-    pickup.body.enable = true;
+    if (pickup.body) {
+      pickup.body.enable = true;
+    }
   }
 
   private renderObjectives(objectives: ObjectiveStatus[]) {

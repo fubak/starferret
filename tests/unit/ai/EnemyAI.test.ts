@@ -15,6 +15,10 @@ function createMockShip(hp = 20, x = 0, y = 0) {
   } as unknown as EnemyShip;
 }
 
+function getBody(ship: EnemyShip) {
+  return ship.body as unknown as { setVelocity: ReturnType<typeof vi.fn> };
+}
+
 describe("EnemyAI", () => {
   describe("Constructor & Initial State", () => {
     it("should initialize in the idle state for both AI types", () => {
@@ -40,7 +44,7 @@ describe("EnemyAI", () => {
       ai.update(16, { x: 500, y: 100 });
 
       expect(ai.fsm.currentState).toBe("idle");
-      expect(ship.body.setVelocity).toHaveBeenCalledWith(0, 0);
+      expect(getBody(ship).setVelocity).toHaveBeenCalledWith(0, 0);
     });
 
     it("should transition from idle to charge and move towards player when player is in charge range", () => {
@@ -54,7 +58,7 @@ describe("EnemyAI", () => {
 
       expect(ai.fsm.currentState).toBe("charge");
       // Direction is directly to the right, vx should be speed (100) and vy should be 0
-      expect(ship.body.setVelocity).toHaveBeenCalledWith(100, 0);
+      expect(getBody(ship).setVelocity).toHaveBeenCalledWith(100, 0);
     });
 
     it("should transition from charge back to idle when player goes out of charge range", () => {
@@ -69,7 +73,7 @@ describe("EnemyAI", () => {
       // Next update player moves out of range
       ai.update(16, { x: 500, y: 100 });
       expect(ai.fsm.currentState).toBe("idle");
-      expect(ship.body.setVelocity).toHaveBeenLastCalledWith(0, 0);
+      expect(getBody(ship).setVelocity).toHaveBeenLastCalledWith(0, 0);
     });
 
     it("should transition from charge to retreat when damaged, and move away from player", () => {
@@ -89,7 +93,7 @@ describe("EnemyAI", () => {
 
       expect(ai.fsm.currentState).toBe("retreat");
       // Direction is directly away from player (left, vx = -100)
-      expect(ship.body.setVelocity).toHaveBeenLastCalledWith(-100, -0);
+      expect(getBody(ship).setVelocity).toHaveBeenLastCalledWith(-100, -0);
     });
 
     it("should transition from retreat to idle when safe distance is reached", () => {
@@ -107,7 +111,7 @@ describe("EnemyAI", () => {
       // Move player far away (distance = 400, retreatRange = 300)
       ai.update(16, { x: 500, y: 100 });
       expect(ai.fsm.currentState).toBe("idle");
-      expect(ship.body.setVelocity).toHaveBeenLastCalledWith(0, 0);
+      expect(getBody(ship).setVelocity).toHaveBeenLastCalledWith(0, 0);
     });
   });
 
@@ -124,7 +128,7 @@ describe("EnemyAI", () => {
       expect(ai.fsm.currentState).toBe("patrol");
       // Sin(1 * 0.5) * 80 = Sin(0.5) * 80 ~= 38.35
       const expectedVx = Math.sin(0.5) * 80;
-      const [actualVx, actualVy] = (ship.body.setVelocity as any).mock.calls[0];
+      const [actualVx, actualVy] = (getBody(ship).setVelocity as any).mock.calls[0];
       expect(actualVx).toBeCloseTo(expectedVx, 2);
       expect(actualVy).toBe(0);
     });
@@ -145,7 +149,7 @@ describe("EnemyAI", () => {
       // Tangent vector counter-clockwise should be (-dy, dx) = (-150, 0), normalized is (-1, 0).
       // Since distance (150) equals orbitDistance (150), radialScale is 0.
       // Expected velocity is tangent * speed = (-100, 0)
-      const lastCall = (ship.body.setVelocity as any).mock.lastCall;
+      const lastCall = (getBody(ship).setVelocity as any).mock.lastCall;
       expect(lastCall[0]).toBeCloseTo(-100, 2);
       expect(lastCall[1]).toBeCloseTo(0, 2);
     });
@@ -163,7 +167,7 @@ describe("EnemyAI", () => {
 
       // Since distance is 200 (farther than 150), the ship should move somewhat towards the player (down, +y) while orbiting.
       // Let's verify vy is positive (moving towards player) and vx is negative (tangent/orbit component).
-      const [vx, vy] = (ship.body.setVelocity as any).mock.lastCall;
+      const [vx, vy] = (getBody(ship).setVelocity as any).mock.lastCall;
       expect(vx).toBeLessThan(0);
       expect(vy).toBeGreaterThan(0);
     });
@@ -199,7 +203,7 @@ describe("EnemyAI", () => {
       expect(ai.fsm.currentState).toBe("retreat");
 
       // Moving away from player (player is below at 250, so move up: vy < 0)
-      const [vx, vy] = (ship.body.setVelocity as any).mock.lastCall;
+      const [vx, vy] = (getBody(ship).setVelocity as any).mock.lastCall;
       expect(vx).toBeCloseTo(0, 2);
       expect(vy).toBeCloseTo(-100, 2);
     });
@@ -234,13 +238,13 @@ describe("EnemyAI", () => {
       expect(ai.fsm.currentState).toBe("strafe");
 
       // Clear calls
-      (ship.body.setVelocity as any).mockClear();
+      (getBody(ship).setVelocity as any).mockClear();
 
       // Player is extremely close: at 101, 101 (distance = Math.hypot(1, 1) = 1.414 <= 5)
       ai.update(16, { x: 101, y: 101 });
 
       // Should move away directly (vx < 0, vy < 0) rather than dividing by tiny distance and causing instability
-      const [vx, vy] = (ship.body.setVelocity as any).mock.lastCall;
+      const [vx, vy] = (getBody(ship).setVelocity as any).mock.lastCall;
       expect(vx).toBeLessThan(0);
       expect(vy).toBeLessThan(0);
     });

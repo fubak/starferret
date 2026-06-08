@@ -16,3 +16,4 @@
 [     564ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/favicon.ico:0
 [    1578ms] [WARNING] WebGL Context restored. Renderer running again. @ http://localhost:5173/node_modules/.vite/deps/phaser.js?v=2edeb912:100481
 [    1590ms] [WARNING] [.WebGL-0x116c000f8800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://localhost:5173/:0
+[  266005ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ chrome-error://chromewebdata/:0

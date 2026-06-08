@@ -8,12 +8,12 @@ import citadelRun from "../../data/missions/citadel_run.json";
 import { MissionDefinition } from "../utils/types";
 
 const missionMap: Record<string, MissionDefinition> = {
-  border_orbit: borderOrbit,
-  glass_canyon: glassCanyon,
-  verdant_monolith: verdantMonolith,
-  nebula_graveyard: nebulaGraveyard,
-  magma_hive: magmaHive,
-  citadel_run: citadelRun,
+  border_orbit: borderOrbit as unknown as MissionDefinition,
+  glass_canyon: glassCanyon as unknown as MissionDefinition,
+  verdant_monolith: verdantMonolith as unknown as MissionDefinition,
+  nebula_graveyard: nebulaGraveyard as unknown as MissionDefinition,
+  magma_hive: magmaHive as unknown as MissionDefinition,
+  citadel_run: citadelRun as unknown as MissionDefinition,
 };
 
 export interface ObjectiveStatus {

@@ -8,7 +8,7 @@ describe("FixedTimestepper Security Vulnerabilities", () => {
       // Try to bypass static analysis with Function constructor
       const maliciousCallback = new Function('d', 'c', 'return process.env');
 
-      expect(() => stepper.step(16, maliciousCallback)).toThrow(
+      expect(() => stepper.step(16, maliciousCallback as unknown as (fixedDelta: number, tickCount: number) => void)).toThrow(
         "Callback contains unsafe references or operations."
       );
     });
