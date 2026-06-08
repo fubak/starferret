@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .playwright-mcp
-*.png
+/*.png
+!public/
 __pycache__/
 gen_sprites.py
