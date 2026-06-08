@@ -3,6 +3,7 @@ import { InputService } from "../../systems/InputService";
 import { CombatSystem } from "../../systems/CombatSystem";
 import { DamageCalculator } from "../../simulation/DamageCalculator";
 import { PLAYER_DAMAGE_COOLDOWN_MS } from "../../config/constants";
+import { ChargeCannon } from "../../weapons/ChargeCannon";
 
 const ACCELERATION = 900;
 const MAX_SPEED = 165;
@@ -14,7 +15,7 @@ function isDynamicBody(
 }
 
 export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
-  private lastFire = 0;
+  private chargeCannon!: ChargeCannon;
   private dead = false;
   private lastDamageAt = Number.NEGATIVE_INFINITY;
   hull = 100;
@@ -40,6 +41,10 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     this.setDepth(40);
     this.setDrag(800, 800);
     this.setMaxVelocity(MAX_SPEED, MAX_SPEED);
+    this.chargeCannon = new ChargeCannon(
+      this.scene,
+      this.combatSystem.projectileManager,
+    );
   }
 
   update(time: number, _delta: number) {
@@ -69,8 +74,14 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     );
     this.setRotation(angle + Math.PI / 2);
 
-    if (this.inputService.isFiring()) {
-      this.firePrimary(time);
+    const firing = this.inputService.isFiring();
+    if (firing) {
+      if (!this.chargeCannon.isCharging) {
+        this.chargeCannon.startCharge();
+      }
+      this.chargeCannon.update(_delta);
+    } else if (this.chargeCannon.isCharging) {
+      this.chargeCannon.fire(this.x, this.y, this.rotation - Math.PI / 2);
     }
   }
 
@@ -131,13 +142,5 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
         this.clearTint();
       }
     });
-  }
-
-  private firePrimary(time: number) {
-    if (time - this.lastFire < 120) {
-      return;
-    }
-    this.lastFire = time;
-    this.combatSystem.firePlayerBlaster(this, time);
   }
 }
