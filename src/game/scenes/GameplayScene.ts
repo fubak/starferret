@@ -18,12 +18,6 @@ import {
   PLAYER_CONTACT_DAMAGE,
 } from "../config/constants";
 
-export class HudScene extends Phaser.Scene {
-  constructor() {
-    super("Hud");
-  }
-}
-
 export class GameplayScene extends Phaser.Scene {
   private player!: PlayerShip;
   private inputService!: InputService;
@@ -127,14 +121,7 @@ export class GameplayScene extends Phaser.Scene {
 
     this.emitPlayerStats();
 
-    try {
-      if (!this.scene.manager.getScene("Hud")) {
-        this.scene.manager.add("Hud", HudScene, false);
-      }
-      this.scene.launch("Hud");
-    } catch (err) {
-      console.warn("Failed to launch HudScene:", err);
-    }
+    this.scene.launch("Hud");
   }
 
   update(time: number, delta: number) {
