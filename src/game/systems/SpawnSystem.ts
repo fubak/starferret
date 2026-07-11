@@ -2,6 +2,7 @@ import enemyData from "../../data/enemies.json";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
 import { EnemyAI } from "../ai/EnemyAI";
 import { WaveDefinition } from "../utils/types";
+import { SeededRNG } from "../core/SeededRNG";
 
 interface EnemyDef {
   id: string;
@@ -22,7 +23,10 @@ export class SpawnSystem {
       console.warn("Unknown enemy:", enemyId);
       return null;
     }
-    const textureKey = def.ai === "pike" ? "ship_enemy_pike" : "ship_enemy_needle";
+    const textureKey =
+      def.ai === "pike" || def.ai === "bomber" || def.ai === "sniper" ? "ship_enemy_pike" :
+      def.ai === "turret" ? "ship_enemy_pike" : // placeholder, reuse
+      "ship_enemy_needle";
     const enemy = this.enemyGroup.get(x, y, textureKey) as EnemyShip;
     if (!enemy) return null;
     enemy.setActive(true).setVisible(true);
@@ -32,21 +36,30 @@ export class SpawnSystem {
     return enemy;
   }
 
-  spawnWave(wave: WaveDefinition, fallbackPositions?: { x: number; y: number }[]): void {
-    const defaults =
-      fallbackPositions || [
-        { x: 80, y: 40 },
-        { x: 360, y: 40 },
-        { x: 200, y: 20 },
-        { x: 120, y: 15 },
-        { x: 300, y: 15 },
-        { x: 240, y: 10 },
-      ];
+  spawnWave(wave: WaveDefinition, scrollProgressOrTopY?: number, rng?: SeededRNG): void {
+    // For vertical scroller: spawn near the current top of the camera (things come from "above")
+    // scrollProgressOrTopY can be the current camera scrollY (negative or increasing upward progress)
+    const topY = typeof scrollProgressOrTopY === "number" ? scrollProgressOrTopY - 80 : 40;
+
+    // Use provided RNG or create a temporary one (will be replaced by proper seeded in caller)
+    const random = rng ?? new SeededRNG(Date.now() % 100000); // temporary fallback
+
+    const baseXPositions = [180, 380, 580, 780, 280, 680];
+
     let posIdx = 0;
     for (const spawn of wave.spawns) {
       for (let i = 0; i < spawn.count; i++) {
-        const pos = defaults[posIdx % defaults.length];
-        this.spawnEnemy(spawn.enemyId, pos.x + (Math.random() * 40 - 20), pos.y);
+        const baseX = baseXPositions[posIdx % baseXPositions.length];
+        // Use RNG for small horizontal jitter instead of Math.random
+        const jitter = random.randomFloat(-28, 28);
+        const x = baseX + jitter;
+        const y = topY + (posIdx % 3) * 18; // slight vertical stagger so they don't overlap perfectly
+
+        const enemy = this.spawnEnemy(spawn.enemyId, x, y);
+        if (enemy && enemy.body) {
+          // Give initial downward velocity so they approach the player band
+          (enemy.body as Phaser.Physics.Arcade.Body).setVelocity(0, 75 + random.randomFloat(0, 35));
+        }
         posIdx++;
       }
     }

@@ -4,11 +4,15 @@
   "tilemap": "tilemap_verdant_monolith",
   "playerSpawn": "spawn_entry",
   "bossId": "vine_sentinel",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1700,
   "objectives": [
     { "id": "disable_towers", "type": "destroy_target", "target": "tower_1", "count": 2 },
     { "id": "defend_relay", "type": "survive", "durationMs": 60000 },
     { "id": "destroy_boss", "type": "boss", "target": "vine_sentinel" }
   ],
-  "waves": []
+  "waves": [
+    { "id": "vm_wave1", "trigger": "scroll", "scrollDistance": 150, "spawns": [ { "enemyId": "needle_drone", "count": 6, "spawnPointIds": [] } ] },
+    { "id": "vm_wave2", "trigger": "scroll", "scrollDistance": 550, "spawns": [ { "enemyId": "pike_interceptor", "count": 2, "spawnPointIds": [] } ] },
+    { "id": "vm_wave3", "trigger": "scroll", "scrollDistance": 1050, "spawns": [ { "enemyId": "needle_drone", "count": 3, "spawnPointIds": [] } ] }
+  ]
 }

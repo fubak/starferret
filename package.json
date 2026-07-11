@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "type-check": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:campaign": "FULL_CAMPAIGN=1 playwright test tests/e2e/natural-campaign.spec.ts"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +25,7 @@
     "@vitest/ui": "^4.1.8",
     "eslint": "^8.57.1",
     "jsdom": "^29.1.1",
+    "@playwright/test": "^1.60.0",
     "playwright": "^1.60.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",

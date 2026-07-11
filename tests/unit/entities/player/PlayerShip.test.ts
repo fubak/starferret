@@ -53,6 +53,7 @@ function createPlayer() {
     scene: {
       time: { delayedCall, now: 1_000 },
       game: { events: { emit: vi.fn() } },
+      sound: { play: vi.fn() },
     },
     emit,
     setTint,

@@ -95,8 +95,10 @@ export class EnemyAI {
     const dy = playerPos.y - this.ship.y;
     const distance = Math.hypot(dx, dy);
 
+    const verticalBias = 65; // strong downward for vertical scroller / 1942 descent
+
     if (this.aiType === "needle") {
-      // Needle transitions
+      // Needle transitions (kept for test compat + behavior)
       if (state === "idle" && distance <= this.chargeRange) {
         if (this.fsm.trigger("player_in_range")) {
           state = this.fsm.currentState;
@@ -111,13 +113,18 @@ export class EnemyAI {
         }
       }
 
-      // Execute movement behavior
+      // Execute with vertical descent bias
       if (state === "idle") {
-        this.setShipVelocity(0, 0);
+        this.setShipVelocity(0, verticalBias);
       } else if (state === "charge") {
         this.moveTowards(dx, dy);
+        // bias the resulting velocity downward
+        this.setShipVelocity(this.getCurrentVx() * 0.6, verticalBias);
       } else if (state === "retreat") {
         this.moveAway(dx, dy);
+        this.setShipVelocity(this.getCurrentVx() * 0.6, verticalBias);
+      } else {
+        this.setShipVelocity(0, verticalBias);
       }
     } else if (this.aiType === "pike") {
       // Pike transitions
@@ -141,22 +148,50 @@ export class EnemyAI {
         }
       }
 
-      // Execute movement behavior
+      // Execute with vertical descent + horizontal sine
       if (state === "idle") {
-        this.setShipVelocity(0, 0);
+        this.setShipVelocity(0, verticalBias);
       } else if (state === "patrol") {
         this.runPatrol(deltaTime);
+        const currentVx = this.getCurrentVx();
+        this.setShipVelocity(currentVx, verticalBias * 0.9);
       } else if (state === "strafe") {
         this.runStrafeOrbit(distance, dx, dy);
+        const currentVx = this.getCurrentVx();
+        this.setShipVelocity(currentVx * 0.85, verticalBias * 0.85);
       } else if (state === "retreat") {
         this.moveAway(dx, dy);
+        this.setShipVelocity(this.getCurrentVx() * 0.5, verticalBias);
+      } else {
+        this.setShipVelocity(0, verticalBias);
       }
+    } else if (this.aiType === "turret") {
+      // Slow drift or stationary, vertical bias low
+      this.setShipVelocity( Math.sin(this.patrolTimer * 0.001) * 20 , verticalBias * 0.3);
+    } else if (this.aiType === "bomber") {
+      // Fast descent, "drop" by faster vertical then slow
+      const drop = (this.patrolTimer * 1000 % 2000) < 300 ? 1.8 : 1.0;
+      this.setShipVelocity(0, verticalBias * 1.2 * drop);
+    } else if (this.aiType === "swarm") {
+      // Swarm pattern: jittery group rush towards player, high vertical
+      const jitterX = Math.sin(this.patrolTimer * 3 + (this.ship.x * 0.01)) * 80;
+      this.setShipVelocity( (dx * 0.8) + jitterX , verticalBias * 1.8 );
+    } else if (this.aiType === "sniper") {
+      // Keep distance, horizontal strafing, low vertical
+      const strafe = Math.sin(this.patrolTimer * 0.002) * 120;
+      this.setShipVelocity( strafe , verticalBias * 0.4 );
     } else {
-      this.setShipVelocity(0, 0);
+      this.setShipVelocity(0, verticalBias);
     }
 
     // Update lastHp at the very end of the update cycle
     this.lastHp = this.ship.hp;
+  }
+
+  // Helper to read current velocity X (plain access for test mock compatibility)
+  private getCurrentVx(): number {
+    const body = this.ship && (this.ship as any).body;
+    return body && body.velocity ? (body.velocity.x || 0) : 0;
   }
 
   private setShipVelocity(vx: number, vy: number): void {

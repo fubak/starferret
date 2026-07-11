@@ -8,11 +8,15 @@ import { PauseScene } from "../scenes/PauseScene";
 import { ResultsScene } from "../scenes/ResultsScene";
 import { CreditsScene } from "../scenes/CreditsScene";
 import { HudScene } from "../scenes/HudScene";
+import { BattleScene } from "../scenes/BattleScene";
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
-  type: Phaser.AUTO,
-  width: 480,
-  height: 270,
+  // Canvas is deliberate: the rail renderer is 2D perspective projection and
+  // Canvas avoids WebGL framebuffer failures on integrated/headless GPUs.
+  type: Phaser.CANVAS,
+  width: 960,
+  height: 540,
+  parent: "game-container",
   backgroundColor: "#05070b",
   pixelArt: true,
   antialias: false,
@@ -37,5 +41,6 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     ResultsScene,
     CreditsScene,
     HudScene,
+    BattleScene,
   ],
 };

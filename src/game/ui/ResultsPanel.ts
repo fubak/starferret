@@ -1,5 +1,5 @@
 export class ResultsPanel {
   show(score: number) {
-    console.log("Score", score);
+    // debug removed for production; use HUD/ResultsScene instead
   }
 }

@@ -11,15 +11,15 @@ export class UIBuilder {
 
   buildHUD(): HudRefs {
     const missionTitle = this.scene.add
-      .text(12, 12, "", { fontSize: "18px", color: "#f3c969" })
+      .text(24, 24, "", { fontSize: "36px", color: "#f3c969" })
       .setScrollFactor(0)
       .setDepth(80);
     const salvageText = this.scene.add
-      .text(360, 12, "", { fontSize: "14px", color: "#f3c969" })
+      .text(720, 24, "", { fontSize: "28px", color: "#f3c969" })
       .setScrollFactor(0)
       .setDepth(80);
     const objectiveContainer = this.scene.add
-      .container(12, 40)
+      .container(24, 80)
       .setScrollFactor(0)
       .setDepth(80);
     return { missionTitle, salvageText, objectiveContainer };
@@ -35,8 +35,8 @@ export class UIBuilder {
         (obj.completed ? "[x] " : "[ ] ") +
         obj.name +
         (obj.target ? " (" + obj.progress + "/" + obj.target + ")" : "");
-      const text = this.scene.add.text(0, index * 16, line, {
-        fontSize: "14px",
+      const text = this.scene.add.text(0, index * 32, line, {
+        fontSize: "28px",
         color: "#ffffff",
       });
       container.add(text);

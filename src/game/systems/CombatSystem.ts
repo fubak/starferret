@@ -25,7 +25,7 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
       x: player.x,
       y: player.y,
       angle,
-      speed: 420,
+      speed: 840,
       lifetime: 1100,
       damage: PLAYER_BLASTER_DAMAGE,
     });

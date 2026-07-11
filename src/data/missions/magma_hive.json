@@ -4,11 +4,15 @@
   "tilemap": "tilemap_magma_hive",
   "playerSpawn": "spawn_entry",
   "bossId": "brood_furnace",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1800,
   "objectives": [
     { "id": "destroy_nests", "type": "destroy_target", "target": "hive_nest", "count": 2 },
     { "id": "vent_pressure", "type": "timer", "durationMs": 55000 },
     { "id": "destroy_boss", "type": "boss", "target": "brood_furnace" }
   ],
-  "waves": []
+  "waves": [
+    { "id": "mh_wave1", "trigger": "scroll", "scrollDistance": 120, "spawns": [ { "enemyId": "needle_drone", "count": 8, "spawnPointIds": [] } ] },
+    { "id": "mh_wave2", "trigger": "scroll", "scrollDistance": 500, "spawns": [ { "enemyId": "pike_interceptor", "count": 2, "spawnPointIds": [] } ] },
+    { "id": "mh_wave3", "trigger": "scroll", "scrollDistance": 950, "spawns": [ { "enemyId": "needle_drone", "count": 4, "spawnPointIds": [] } ] }
+  ]
 }

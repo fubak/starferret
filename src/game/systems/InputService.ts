@@ -39,4 +39,21 @@ export class InputService {
     const pointer = this.scene.input.activePointer;
     return new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
   }
+
+  // Special actions for vertical scroller (barrel roll / loop, boost, support)
+  isRolling(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)?.isDown ?? false;
+  }
+
+  isBoosting(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)?.isDown ?? false;
+  }
+
+  isSupport(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E)?.isDown ?? false;
+  }
+
+  isCycleSupport(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.Q)?.isDown ?? false;
+  }
 }

@@ -1,331 +1,194 @@
-# Star Ferret Technical Design
+# Star Ferret — Technical Design
 
-## Stack
+## Runtime
 
-- Phaser `3.90.0` for runtime and rendering
-- TypeScript for gameplay code
-- Vite for dev server and production bundling
-- Phaser Arcade Physics for movement and collisions
-- Tiled for mission layout authoring
-- local JSON / TS config files for all mission, enemy, dialogue, and upgrade data
+- Engine: Phaser 3.90
+- Language: TypeScript 5.9
+- Bundler: Vite 7
+- Renderer: Phaser Canvas at 960×540, scaled with `FIT`
+- Unit tests: Vitest
+- Browser tests: Playwright
+- Persistence: version-tolerant `localStorage` through `SaveService`
 
-Rationale:
+Canvas is intentional. The active game uses deterministic 2D perspective projection,
+not GPU 3D, and Canvas works on headless/integrated environments where WebGL framebuffer
+creation failed during browser verification.
 
-- Phaser `3.90.0` is the current stable download target on `phaser.io/download/stable`
-- Arcade Physics is enough for a top-down shooter and keeps implementation fast
-- Tiled removes level-shape ambiguity and makes the six missions data-driven
+## Scene Flow
 
-Implementation note:
-
-- use `docs/starferret-implementation-bible.md` for exact file layout and schemas
-- use `docs/starferret-combat-spec.md` for all numeric combat tuning
-
-## Resolution and Rendering Baseline
-
-- Internal resolution: `480x270`
-- Display scaling: integer-friendly `FIT`
-- `pixelArt: true`
-- `antialias: false`
-- world camera zoom: `2.5`
-- target framerate: `60 FPS`
-
-Use this Phaser config baseline:
-
-```ts
-export const gameConfig: Phaser.Types.Core.GameConfig = {
-  type: Phaser.WEBGL,
-  width: 480,
-  height: 270,
-  backgroundColor: "#05070b",
-  pixelArt: true,
-  antialias: false,
-  roundPixels: true,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-  },
-  physics: {
-    default: "arcade",
-    arcade: {
-      debug: false,
-    },
-  },
-  scene: [
-    BootScene,
-    PreloadScene,
-    MainMenuScene,
-    BriefingScene,
-    GameplayScene,
-    PauseScene,
-    ResultsScene,
-    CreditsScene,
-  ],
-};
+```text
+Boot → Preload → MainMenu → Briefing → Gameplay → Results
+                         ↘ Credits      ↕ Pause
 ```
 
-## Scene Graph
+- `MainMenuScene`: full 15-node route graph and campaign entry.
+- `BriefingScene`: mission, location, vehicle, mode, objective, medal target.
+- `GameplayScene`: active rail/all-range simulation and HUD.
+- `PauseScene`: resume, restart current mission, abort to route map.
+- `ResultsScene`: score, hits, chain, medal, squad, route unlock, retry/continue.
+- `BattleScene`: four-player wraparound arena and three VS rulesets.
 
-### BootScene
+## Perspective Model
 
-- load bitmap font used by preload UI
-- initialize save data and options
-- detect WebGL support and fail fast if missing
+`PerspectiveProjector` receives a rail-space point:
 
-### PreloadScene
+```ts
+interface RailPoint { x: number; y: number; z: number }
+```
 
-- load atlases, tilesets, audio, dialogue data
-- show progress bar and mission tip text
+- `x`: lateral offset from the route centre.
+- `y`: vertical offset from the horizon.
+- `z`: forward distance from the player.
 
-### MainMenuScene
+Projection uses:
 
-- animated key art background
-- start / continue / options / credits
-- keyboard and mouse navigation
+```text
+scale = focalLength / (focalLength + z)
+screenX = width / 2 + x × scale
+screenY = horizonY + y × scale
+```
 
-### BriefingScene
+The current camera is 960×540 with horizon `188` and focal length `300`. Targets are
+sorted by derived depth, scaled from their projected distance, and hidden outside the
+camera's supported z range.
 
-- mission card
-- portrait dialogue
-- objective list
-- launch button
+## Rail Simulation
 
-### GameplayScene
+- Route progress advances at 160 units/second.
+- Boost multiplies route speed by 1.75; brake multiplies by 0.55.
+- Formations spawn at forward z values and approach by reducing z each fixed frame.
+- Tunnel rings use the same projector, offset by route distance, to make forward motion
+  visible even when the background is static.
+- Targets that cross the near plane collide with the player in rail mode.
 
-- tilemap and object layers
-- parallax skybox layers
-- combat systems
-- HUD overlay
-- mission director
+## All-Range Simulation
 
-### PauseScene
+- Edge steering derives a yaw delta from horizontal reticle displacement.
+- Arena rotation applies a 2D rotation to each root target's x/z coordinates.
+- Contacts behind the player wrap through the arena rather than being destroyed.
+- Radar maps x/z offsets to a circular screen-space scope and draws current heading.
+- U-turn rotates heading by π, remaps contact depth, and grants a short invulnerability window.
 
-- modal overlay on top of gameplay
-- options and restart checkpoint
+## Combat Data
 
-### ResultsScene
+The gameplay scene currently holds lightweight runtime objects rather than Arcade Physics
+sprites:
 
-- score tally
-- medal rank
-- salvage gain
-- upgrade purchase entry point
-
-## High-Level Systems
-
-### `SaveService`
-
-- persists options, campaign progression, medals, upgrades
-- storage medium: `localStorage`
-- version the save with `saveVersion`
-
-### `InputService`
-
-- maps keyboard and pointer state into a single `PlayerCommand`
-- handles edge-triggered actions for dodge, pause, support activation
-
-### `AudioService`
-
-- buses: `master`, `music`, `sfx`, `ui`
-- applies saved volume settings
-- ducks music during critical dialogue and boss intros
-
-### `AssetRegistry`
-
-- centralized string IDs for textures, audio, and tilemaps
-- avoids hard-coded asset names across scenes
-
-### `EntityFactory`
-
-- spawns player, enemies, bosses, pickups, hazards, and props
-- applies texture keys, hitboxes, health values, and AI components from data
-
-### `CombatSystem`
-
-- projectile spawning
-- hit registration
-- damage, shield, invulnerability, and death flow
-- combo timer refresh
-
-### `MissionDirector`
-
-- owns objective state
-- wave timing
-- dialogue triggers
-- boss intro and outro flow
-- checkpoint serialization
-
-### `AISystem`
-
-- lightweight finite state machines
-- states: `idle`, `patrol`, `strafe`, `charge`, `retreat`, `support`, `dead`
-- no behavior trees; state machines are faster to implement for this scope
-
-### `FXSystem`
-
-- particles
-- additive flashes
-- shield ripples
-- camera shake / flash
-- dynamic light registration
-
-## Data-Driven Content
-
-All gameplay tuning should live in data files:
-
-- `src/data/missions/*.json`
-- `src/data/enemies.json`
-- `src/data/bosses.json`
-- `src/data/upgrades.json`
-- `src/data/dialogue/*.json`
-
-Example mission shape:
-
-```json
-{
-  "id": "glass_canyon",
-  "tilemap": "glass_canyon_map",
-  "music": "music_glass_canyon",
-  "backgroundLayers": ["bg_canyon_far", "bg_canyon_mid", "bg_canyon_near"],
-  "playerSpawn": { "x": 160, "y": 220 },
-  "objectives": [
-    { "id": "destroy_turrets", "type": "kill_group", "target": "canyon_turret", "count": 8 },
-    { "id": "survive_collapse", "type": "timer", "durationMs": 45000 },
-    { "id": "kill_boss", "type": "boss", "target": "razor_mole" }
-  ],
-  "waves": [
-    { "timeMs": 3000, "spawnGroup": "wave_a" },
-    { "timeMs": 12000, "spawnGroup": "wave_b" }
-  ],
-  "bossTrigger": { "type": "enter_zone", "zoneId": "boss_arena" }
+```ts
+interface RailTarget {
+  kind: "fighter" | "ace" | "beacon" | "boss" | "boss-part";
+  x: number; y: number; z: number;
+  vx: number; vy: number; speed: number;
+  hp: number; maxHp: number; radius: number;
+  display: Phaser.GameObjects.Image | Phaser.GameObjects.Arc;
 }
 ```
 
-## World Construction
+Laser targeting compares the reticle to each projected target in screen space. The
+closest valid target inside the larger of acquisition radius and projected target radius
+wins. Boss cores are excluded while any child armor node remains.
 
-Each mission uses one Tiled map with these layers:
+Enemy projectiles use screen-space travel after being emitted from a projected target.
+This keeps collision behavior predictable while the source target continues moving in z.
 
-- `ground`
-- `detail`
-- `collision`
-- `props_low`
-- `props_high`
-- `spawn_points`
-- `objective_zones`
-- `checkpoint_zones`
-- `light_anchors`
+`RailBosses.ts` defines 15 boss profiles. Each profile owns geometry, core HP, armor-node
+coordinates and durability, movement envelope, phase-two threshold/cadence, radio call,
+and one of seven fire grammars: aimed, fan, burst, radial, spiral, lattice, or swarm.
 
-Depth rules:
+`WingPerformance.ts` is the pure source of wing-dependent handling, active laser-barrel
+offsets, rapid-fire damage multipliers, and first-break detection. `GameplayScene` consumes
+the same result for flight and weapon behavior, preventing HUD/runtime drift.
 
-- dynamic actors sort by `y`
-- props on `props_high` render above actors
-- projectiles render above world but below HUD
+Protect missions spawn a friendly `protected` rail target with independent integrity. It is
+excluded from lock-on and smart bombs, appears cyan on all-range radar, takes deterministic
+attrition when enemies fire, and supplies the route-objective result at mission completion.
 
-## Movement Model
+## Audio Identity
 
-The game is visually isometric but mechanically top-down.
+Every mission has a distinct `musicKey`. Six original loops come from `gen_audio.py`; nine
+additional deterministic loops come from `gen_mission_music.py`. Both pipelines generate
+mono 16-bit PCM WAV assets with the same square-wave/sine/noise chiptune vocabulary, so the
+campaign changes theme per node without changing its overall sonic identity.
+Boss warning switches to a dedicated engagement loop; losing a craft restores the mission
+route theme while the player restarts from the checkpoint.
 
-- Player motion is screen-plane `x/y`
-- Facing follows mouse aim
-- Ship sprite uses nearest 8-direction frame selection
-- Velocity uses acceleration and damping, not immediate set velocity
+## Vehicle Configuration
 
-Recommended tuning:
+Mission data selects one of three vehicles:
 
-- max speed: `165`
-- acceleration: `900`
-- drag: `800`
-- dodge duration: `220 ms`
-- dodge cooldown: `900 ms`
-- boost multiplier: `1.7x`
+- Interceptor: 200 shield, normal vertical range, 3 bombs.
+- Skimmer: 260 shield, 22% damage reduction, narrow vertical range, 12% laser bonus, 2 bombs.
+- Submersible: 220 shield, broad vertical range, 45% charge bonus, 4 bombs.
 
-## Combat Rules
+Each vehicle uses a separate transparent rear-view texture loaded by `PreloadScene`.
 
-- player and enemies both use pooled projectile objects
-- every damage event emits:
-  - hit spark
-  - light flash
-  - camera impulse if magnitude is high enough
-- shields absorb damage first
-- boss weak points have separate hurtboxes and health pools
+Expert difficulty is stored in the game registry for the active session. It applies a
+0.75 shield multiplier, 1.3 enemy-health multiplier, 1.14 approach-speed multiplier,
+1.35 incoming-damage multiplier, faster formation cadence, and 1.5 score multiplier.
 
-## Camera and Modern FX
+## Campaign Data
 
-### Camera
+`RailCampaign.ts` is the authoritative route graph. Every `RailMission` includes:
 
-- follow player with `0.08-0.12` lerp
-- look-ahead toward mouse aim
-- temporary boss framing during intros
-- shake on collisions, boss slams, and large kills
+- stable ID and display/location names;
+- rail or all-range mode;
+- vehicle class;
+- background and music keys;
+- boss name and semantic color;
+- route duration and medal hit threshold;
+- briefing, optional objective, radio lines;
+- zero, one, or two next-mission IDs.
 
-### Lighting
+Unit tests prove there are 15 unique IDs, all route edges resolve, and all three vehicle
+classes are represented.
 
-- WebGL renderer only
-- use Phaser `Light2D` on:
-  - player engines
-  - charge shots
-  - boss cores
-  - pickups
-  - explosions
-- derive normal maps from final sprite alpha in an offline build step
+## Persistence
 
-### Special Effects
+`SaveService` normalizes older/corrupt saves and stores:
 
-- additive particles for thrusters and impacts
-- shield ripple sprites on hit
-- short chromatic flash on charge-shot release
-- warp gate distortion with masked animated sprite overlay
-- color tint pulse on low health
+- best score per mission;
+- completed missions;
+- unlocked missions;
+- medals;
+- expert unlock after 15 medals;
+- audio volumes;
+- legacy salvage/upgrades fields retained for save compatibility.
 
-## UI Implementation
+No mission completion claim should depend on legacy upgrade fields.
 
-- keep HUD in Phaser, not DOM
-- use bitmap font for gameplay readability
-- use one dedicated HUD container anchored to camera scroll
-- options UI may use standard text + generated pixel panels
+## Test Hooks
 
-## Audio Implementation
+`window.__SF` exposes browser state and test-only progression controls used by Playwright:
 
-- load music as looping tracks
-- trigger boss intro sting before boss loop
-- use positional attenuation only for large world events; otherwise keep mix simple
-- add separate UI click and confirm sounds
+- mission ID and mode;
+- player position, shield, vehicle, and texture;
+- projected target source coordinates;
+- route progress;
+- combat inventory/state;
+- all-range yaw and U-turn cooldown.
+- encounter profile/beat and physical hazard identity;
+- wingmate health, visibility, rescue ownership, and campaign continuity;
+- deterministic encounter, boss, craft-loss, and route-completion triggers.
 
-## Folder Structure
+`?test=1` auto-launches Border Orbit. `?test=<missionId>` auto-launches a named mission.
+These routes still pass through MainMenu and Briefing so preload and scene lifecycle remain real.
 
-```text
-src/
-  assets/
-    atlases/
-    audio/
-    images/
-    tilemaps/
-  data/
-    dialogue/
-    missions/
-    bosses.json
-    enemies.json
-    upgrades.json
-  game/
-    entities/
-    scenes/
-    systems/
-    ui/
-    utils/
-  main.ts
-```
+`?battle=1` opens Battle mode for browser tests. `?training=1` opens the guided simulation.
+`?difficulty=expert` selects Expert in test runs; normal users can toggle it from the route
+map only after earning all medals.
 
-## Performance Rules
+The default `npm run e2e` suite stays bounded. `npm run e2e:campaign` enables a separate
+12-minute-budget audit that flies the seven-node standard route with normal boost, fire,
+roll, bomb, charged-lock, U-turn, Results, and Briefing inputs; it never calls progression
+or boss-completion hooks.
 
-- pool projectiles, pickups, particles, and damage numbers
-- keep active enemies under `40` on screen
-- keep dynamic lights under `12` at once
-- cap large particle bursts on low-quality mode
-- atlas-pack small props and UI icons to reduce draw calls
+## Known Architectural Debt
 
-## QA Checklist
-
-- keyboard-only menu navigation works
-- mouse aim remains accurate after resize
-- save survives reload
-- mission checkpoints restore objective state correctly
-- no mission exceeds `16 ms` average frame time on a mid-tier laptop
-- all bosses telegraph high-damage attacks for at least `500 ms`
+- Legacy vertical-scroller entities/systems remain in the repository because their unit tests
+  still cover earlier modules; they are not instantiated by the active gameplay scene.
+- `GameplayScene` owns too many responsibilities and should be decomposed into rail world,
+  combat, squad, objective, boss, and HUD systems as mission-specific behavior grows.
+- Ambient random formation generation is not seeded in the new rail scene yet; the three
+  major set-piece thresholds per mission are data-authored in `RailEncounters.ts`.
+- Bosses and objective conditions are data-selected but their runtime strategies still live
+  inside the large gameplay scene rather than isolated scene collaborators.

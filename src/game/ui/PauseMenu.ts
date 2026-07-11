@@ -1,5 +1,5 @@
 export class PauseMenu {
   open() {
-    console.log("Pause menu open");
+    // debug removed for production
   }
 }

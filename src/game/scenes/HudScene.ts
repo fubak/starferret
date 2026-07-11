@@ -11,9 +11,9 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.healthBar = new HealthBar({
       scene: this,
-      x: 8,
-      y: 254,
-      width: 120,
+      x: 16,
+      y: 508,
+      width: 240,
       maxHull: 100,
       maxShield: 60,
     });

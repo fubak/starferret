@@ -27,6 +27,7 @@ export interface ObjectiveStatus {
 export class MissionDirector extends Phaser.Events.EventEmitter {
   private currentMission: MissionDefinition | null = null;
   private objectives: ObjectiveStatus[] = [];
+  private currentScroll = 0;
 
   constructor(private scene: Phaser.Scene) {
     super();
@@ -39,6 +40,7 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
       return;
     }
     this.currentMission = mission;
+    this.currentScroll = 0;
     this.objectives = mission.objectives.map((obj) => ({
       id: obj.id,
       name: this.describeObjective(obj),
@@ -48,6 +50,29 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
     }));
     this.emit("missionstart", mission);
     this.emit("objectiveupdate", this.objectives);
+  }
+
+  updateScroll(scroll: number) {
+    this.currentScroll = scroll;
+    // Auto-increment "survive" / ascent objectives based on scroll progress (1942 vertical style)
+    this.objectives.forEach((obj, idx) => {
+      if (obj.completed) return;
+      const def = this.currentMission?.objectives[idx];
+      if (def?.type === "survive" && def.durationMs) {
+        // Treat scroll distance as "time survived" proxy (1 pixel ~ 1 "ms" for demo; real would scale by scroll speed)
+        obj.progress = Math.min(def.durationMs, Math.floor(scroll));
+        if (obj.progress >= (def.durationMs || 0)) {
+          obj.completed = true;
+          this.emit("objectivecomplete", obj);
+        }
+      }
+    });
+    this.emit("objectiveupdate", this.objectives);
+
+    // Check for boss trigger by scroll
+    if (this.currentMission?.bossTriggerScroll && scroll >= this.currentMission.bossTriggerScroll) {
+      this.emit("bossTrigger", this.currentMission.bossId);
+    }
   }
 
   incrementObjective(id: string, amount = 1) {
@@ -69,7 +94,7 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
       case "kill_group":
         return `Eliminate ${obj.count ?? "enemies"} ${obj.target ?? ""}`.trim();
       case "survive":
-        return `Survive ${Math.round((obj.durationMs ?? 0) / 1000)}s`;
+        return `Ascend ${Math.round((obj.durationMs ?? 0) / 1000)} units`;
       case "destroy_target":
         return `Destroy ${obj.target ?? "target"}`;
       case "boss":
@@ -89,5 +114,9 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
 
   getCurrentMission(): MissionDefinition | null {
     return this.currentMission;
+  }
+
+  getScroll(): number {
+    return this.currentScroll;
   }
 }

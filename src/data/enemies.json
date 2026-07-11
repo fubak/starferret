@@ -19,6 +19,46 @@
       "speed": 145,
       "score": 180,
       "ai": "pike"
+    },
+    {
+      "id": "static_turret",
+      "type": "turret",
+      "hull": 40,
+      "shield": 15,
+      "armor": 2,
+      "speed": 30,
+      "score": 150,
+      "ai": "turret"
+    },
+    {
+      "id": "bramble_bomber",
+      "type": "bomber",
+      "hull": 25,
+      "shield": 5,
+      "armor": 1,
+      "speed": 90,
+      "score": 130,
+      "ai": "bomber"
+    },
+    {
+      "id": "scarab_swarm",
+      "type": "swarm",
+      "hull": 10,
+      "shield": 0,
+      "armor": 0,
+      "speed": 180,
+      "score": 60,
+      "ai": "swarm"
+    },
+    {
+      "id": "shard_sniper",
+      "type": "sniper",
+      "hull": 22,
+      "shield": 10,
+      "armor": 1,
+      "speed": 70,
+      "score": 140,
+      "ai": "sniper"
     }
   ]
 }

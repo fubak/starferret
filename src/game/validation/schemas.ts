@@ -27,15 +27,17 @@ export const WaveSchema = z.object({
   id: z.string(),
   trigger: z.string(),
   timeMs: z.number().optional(),
+  scrollDistance: z.number().optional(),
   spawns: z.array(SpawnSchema),
 });
 
 export const MissionSchema = z.object({
   id: z.string(),
   displayName: z.string(),
-  tilemap: z.string(),
-  playerSpawn: z.string(),
+  tilemap: z.string().optional(),
+  playerSpawn: z.string().optional(),
   bossId: z.string().optional(),
+  bossTriggerScroll: z.number().optional(),
   bossTriggerZoneId: z.string().optional(),
   objectives: z.array(ObjectiveSchema),
   waves: z.array(WaveSchema),
