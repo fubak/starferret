@@ -4,7 +4,43 @@
       "id": "corsair_carrier",
       "hull": 500,
       "shield": 120,
+      "armor": 2,
       "weakPoints": ["port_cannon", "starboard_cannon", "vent_core"]
+    },
+    {
+      "id": "razor_mole",
+      "hull": 540,
+      "shield": 0,
+      "armor": 3,
+      "weakPoints": ["drill_nose", "crystal_sac_1", "crystal_sac_2"]
+    },
+    {
+      "id": "vine_sentinel",
+      "hull": 560,
+      "shield": 80,
+      "armor": 1,
+      "weakPoints": ["heart_pod", "tendril_node_1", "tendril_node_2"]
+    },
+    {
+      "id": "wraith_frigate",
+      "hull": 620,
+      "shield": 150,
+      "armor": 2,
+      "weakPoints": ["cloak_emitter_1", "cloak_emitter_2", "bridge_core"]
+    },
+    {
+      "id": "brood_furnace",
+      "hull": 660,
+      "shield": 0,
+      "armor": 3,
+      "weakPoints": ["furnace_vent_1", "furnace_vent_2", "brood_core"]
+    },
+    {
+      "id": "regent_dreadnought",
+      "hull": 900,
+      "shield": 200,
+      "armor": 3,
+      "weakPoints": ["engine_pod_1", "engine_pod_2", "shield_spine_1", "shield_spine_2", "command_core"]
     }
   ]
 }

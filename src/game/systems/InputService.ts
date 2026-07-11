@@ -10,8 +10,8 @@ export class InputService {
   private wasd: Record<string, Phaser.Input.Keyboard.Key>;
 
   constructor(private scene: Phaser.Scene) {
-    this.keys = this.scene.input.keyboard.createCursorKeys();
-    this.wasd = this.scene.input.keyboard.addKeys({
+    this.keys = this.scene.input.keyboard!.createCursorKeys();
+    this.wasd = this.scene.input.keyboard!.addKeys({
       W: Phaser.Input.Keyboard.KeyCodes.W,
       A: Phaser.Input.Keyboard.KeyCodes.A,
       S: Phaser.Input.Keyboard.KeyCodes.S,
@@ -38,5 +38,22 @@ export class InputService {
   getPointer(): Phaser.Math.Vector2 {
     const pointer = this.scene.input.activePointer;
     return new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
+  }
+
+  // Special actions for vertical scroller (barrel roll / loop, boost, support)
+  isRolling(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)?.isDown ?? false;
+  }
+
+  isBoosting(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)?.isDown ?? false;
+  }
+
+  isSupport(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E)?.isDown ?? false;
+  }
+
+  isCycleSupport(): boolean {
+    return this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.Q)?.isDown ?? false;
   }
 }

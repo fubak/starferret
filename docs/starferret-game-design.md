@@ -1,260 +1,184 @@
-# Star Ferret Game Design
+# Star Ferret — Game Purpose and Design Goals
 
-## Overview
+## Purpose
 
-- Working title: `Star Ferret`
-- Genre: isometric-view top-down space shooter with light campaign progression
-- Engine: Phaser `v3.90.0`
-- Art source: Retro Diffusion for all visual assets
-- Core fantasy: play a ferret ace pilot in a fast, neon-lit, retro-futurist homage to `Star Fox`, but built around mouse aim and top-down combat
-- Tone: heroic pulp sci-fi, arcade readable, lightly comedic squad chatter, original names and silhouettes only
+`Star Ferret` is an original-character browser game whose play structure recreates the
+core appeal of `Star Fox 64`: fast third-person rail shooting, free-aim combat in depth,
+squadron radio drama, score chasing, alternate routes, vehicle changes, and selected
+360-degree arena battles.
 
-## Design Pillars
+The game is not meant to be a generic top-down shooter or a `1942` adaptation. The
+player fantasy is piloting an agile combat craft through a cinematic path while enemies,
+hazards, allies, and objectives move through a projected 3D field.
 
-1. Immediate arcade readability. Every hazard, pickup, projectile, and weak point must read clearly at 4x scale.
-2. Star Fox energy without third-person rails. Banter, squadron identity, barrel rolls, boss spectacle, and mission briefings stay; movement becomes freeform top-down combat inside authored arenas.
-3. Retro art with modern rendering. Base assets stay low-res pixel art; lighting, particles, camera work, and hit feedback provide the modern finish.
-4. Small enough to build once. The campaign is six authored missions with heavy system reuse.
+## Product Goals
 
-## Legal / IP Guardrail
-
-Use `Star Fox` as a tonal reference only. Do not reuse Nintendo names, logos, quotes, ship silhouettes, mission names, or UI layouts. All character names, factions, bosses, and symbols in this document are original.
-
-## Player Fantasy
-
-The player is `Captain Sable Voss`, a swaggering ferret interceptor pilot who leads a rapid-response squadron against the `Umber Crown Armada`. Sable is visually defined by:
-
-- bright orange/rust fur
-- narrow ferret muzzle and black nose
-- confident grin
-- compact, agile silhouette
-- optional black aviator shades in key art and menu branding
+1. **Immediate flight feel.** Movement, aiming, boost, brake, barrel roll, U-turn, and
+   projectiles must read as depth-axis flight from the first encounter.
+2. **Mechanical feature parity.** Rapid lasers, charged lock-on shots, area bombs,
+   defensive rolls, boost/brake energy, wing damage, health recovery, weak-point bosses,
+   rail missions, all-range encounters, and alternate vehicles all belong in the core loop.
+3. **A squad, not a lone ship.** Three wingmates report threats, request rescues, retain
+   health through a mission, and affect medals and route outcomes.
+4. **Replayable campaign routing.** Fifteen missions form a branching graph. Optional
+   objectives reveal harder routes; completed missions, scores, medals, and unlocks persist.
+5. **Arcade mastery.** Hits, score chains, laser upgrades, intact wings, squad survival,
+   route execution, and medal thresholds give each mission a repeatable mastery target.
+6. **Original expression.** Star Ferret uses its own ferret crew, Umber Crown faction,
+   ship silhouettes, mission names, dialogue, audio, art, and UI. Nintendo names, logos,
+   character likenesses, quoted dialogue, level geometry, and extracted assets are not used.
 
 ## Core Loop
 
-1. Enter `Main Menu`
-2. Start or continue campaign
-3. Watch a short mission briefing with portrait dialogue
-4. Play a 7-10 minute mission
-5. Earn score, medal rank, and salvage
-6. Spend salvage on persistent upgrades
-7. Unlock the next mission
+1. Choose an unlocked node on the campaign route map.
+2. Read the mission briefing, vehicle, mode, optional route objective, and medal target.
+3. Fly a rail route or enter an all-range arena.
+4. Defeat formations, protect wingmates, collect upgrades, and clear the route condition.
+5. Destroy boss armor nodes and expose its core.
+6. Receive a mission complete/accomplished result, score, medal, and route unlocks.
+7. Continue toward the Regent Core or replay a node for a higher score.
+
+Training Flight runs a shortened guided version of Border Orbit with timed movement,
+weapon, boost/brake, roll, and route-objective instruction. It does not alter campaign progress.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| `WASD` | Move ship on the play plane |
-| `Mouse` | Aim weapons and rotate ship facing |
-| `LMB` | Primary blaster |
-| `RMB` hold / release | Charge shot |
-| `Shift` | Barrel roll / dodge in movement direction |
-| `Space` | Afterburner boost |
-| `E` | Wing support ability |
-| `Q` | Cycle support mode |
+| Mouse or `WASD` / arrows | Fly and move the aiming reticle |
+| `LMB` or `Space` | Rapid laser |
+| Hold/release `RMB` or `C` | Charge and release a lock-on shot |
+| `B` | Smart bomb; damages all visible threats and clears hostile fire |
+| `Shift` | Boost; consumes thrust gauge and increases route speed |
+| `Ctrl` | Brake; consumes thrust gauge and slows the route |
+| `Q` / `E` | Left/right barrel roll; brief invulnerability and projectile reflection |
+| `X` | U-turn in all-range missions |
 | `Esc` | Pause |
-| `Enter` / click | Confirm menu item |
 
-## Player Systems
+## Flight and Combat
 
-### Ship Stats
+### Perspective
 
-- Hull: health once shields break
-- Shield: regenerates after 4 seconds without damage
-- Speed: base thrust and strafe speed
-- Boost meter: consumed by afterburner, refills over time
-- Charge meter: fills while holding `RMB`
+World targets use lateral `x`, vertical `y`, and forward `z` coordinates. A deterministic
+perspective projector converges distant targets on the horizon and scales them as they
+approach. The player remains in the foreground while the reticle moves freely over the
+combat volume and the craft follows with deliberate lag.
 
 ### Weapons
 
-- `Twin Blasters`
-  - default fire
-  - infinite ammo
-  - slight spread upgrade path
-- `Charge Cannon`
-  - high burst damage
-  - pierces light enemies after upgrade
-- `Support Ability`
-  - one active support slotted at a time
-  - options: missile swarm, EMP pulse, drone turret
+- Rapid laser: twin tracers, three upgrade levels, faster rate and higher damage at each level.
+- Charged lock-on: larger acquisition radius and burst damage; a full charge splashes
+  nearby targets. The submersible's charged sonar shot receives a damage bonus.
+- Smart bomb: limited ammunition, full-screen damage, hostile projectile clear, camera flash.
+- Bosses: two to five profile-specific armor nodes must be destroyed before the core can
+  be targeted normally. Every boss changes movement and fire cadence in phase two.
 
-### Defense / Mobility
+### Defense and Damage
 
-- Barrel roll grants a short invulnerability window and clears minor projectiles
-- Boost increases speed, slightly widens camera lead, and intensifies engine VFX
-- Collision with walls or large props deals chip damage and camera shake
+- Shield is the primary health pool.
+- Left and right wings take localized damage and contribute to medal performance.
+- Damaged wings reduce handling; a destroyed wing removes its laser barrel, reduces rapid
+  damage, and drops campaign laser power to level I until another upgrade is collected.
+- Barrel rolls grant a short invulnerability window and clear nearby enemy shots.
+- Skimmer armor reduces incoming damage; vehicle shield totals differ.
+- Falling to zero shield consumes a craft and deploys a replacement with base lasers;
+  the replacement restarts from the last checkpoint. Losing the final craft ends the mission.
 
-## Progression
+### Squadron
 
-Persistent salvage is awarded after each mission. Upgrades are intentionally compact:
+- `Kite`, `Mica`, and `Bramble` fly visible support craft and fire non-finishing support lasers.
+- Squadron health and downed absence carry through consecutive missions in a campaign run.
+- Radio calls communicate mission context, danger, system state, and rescue requests.
+- Rescue pressure periodically spawns an ace owned by the threatened wingmate; destroying
+  that ace explicitly restores the same pilot's health.
+- Medals require the mission hit threshold and all three wingmates surviving.
 
-- Offense tree
-  - blaster rate
-  - charge shot size
-  - charge shot pierce
-  - missile swarm count
-- Mobility tree
-  - boost tank size
-  - boost recharge
-  - barrel roll cooldown
-  - pickup magnet radius
-- Defense tree
-  - max shield
-  - shield regen delay
-  - hull plating
-  - emergency heal drop chance
+## Mission Modes
 
-Total upgrade nodes: `12`
+### 3D Scroll / Rail
 
-## Campaign Structure
+- The route advances continuously through projected space.
+- Boost and brake change route speed.
+- Enemy formations approach from the horizon and can collide with the player.
+- Route beacons act as optional conditions for hard-path unlocks.
 
-### Mission 1: Border Orbit
+### All-Range
 
-- Theme: orbital defense above a refinery moon
-- Goal: teach movement, aiming, dodge, pickups, and weak-point targeting
-- Mid-mission set piece: escort a tanker through debris
-- Boss: `Corsair Carrier`
+- Moving the reticle toward the screen edges rotates the arena around the player.
+- Contacts can wrap behind the player and re-enter the forward view.
+- A circular radar shows player heading, enemies, and boss position.
+- `X` performs a 180-degree U-turn with a short invulnerability window.
 
-### Mission 2: Glass Canyon
+## Vehicles
 
-- Theme: orange crystal canyon run
-- Goal: tighter navigation and turret clearing
-- Mid-mission set piece: collapsing bridge rocks
-- Boss: `Razor Mole`
+| Vehicle | Role | Mechanical identity |
+| --- | --- | --- |
+| Interceptor | Default air/space craft | Balanced shield, full vertical freedom, three bombs |
+| Assault skimmer | Ground-route vehicle | 260 shield, reduced incoming damage, limited vertical travel, two bombs |
+| Combat submersible | Underwater vehicle | 220 shield, wider vertical travel, stronger charge/sonar shot, four bombs |
 
-### Mission 3: Verdant Monolith
+## Campaign
 
-- Theme: alien jungle ruins with bioluminescent overgrowth
-- Goal: area denial enemies and ambush packs
-- Mid-mission set piece: shield generator shutdown
-- Boss: `Vine Sentinel`
+The route graph contains fifteen playable mission definitions:
 
-### Mission 4: Nebula Graveyard
+1. Border Orbit
+2. Shard Belt
+3. Verdant Monolith
+4. Frost Relay
+5. Titan Wastes
+6. Glass Canyon
+7. Orbital Ambush
+8. Magma Hive
+9. Abyssal Bloom
+10. Polluted Meridian
+11. Broken Foundry
+12. Nebula Graveyard
+13. Crown Defense Grid
+14. Citadel Run
+15. Regent Core
 
-- Theme: haunted debris field and wrecked fleet hulks
-- Goal: minefields, snipers, low-visibility lighting
-- Mid-mission set piece: black-box salvage recovery
-- Boss: `Wraith Frigate`
+Not every mission appears in a single campaign run. Standard and accomplished outcomes
+unlock different edges, and the route converges on one of the two final approaches before
+Regent Core.
 
-### Mission 5: Magma Hive
+## Presentation Direction
 
-- Theme: volcanic biomechanical planet surface
-- Goal: heat vents, moving hazards, enemy swarms
-- Mid-mission set piece: reactor vent purge
-- Boss: `Brood Furnace`
+- Full-bleed mission art beneath code-native perspective geometry.
+- Void/dark instrument canvas, sharp white telemetry, compact uppercase monospace labels.
+- Orange/gold only for route objectives, warnings, medals, and critical boss information.
+- Cyan for shields, lock-on state, radar, and active flight systems.
+- Original colorful vehicle and environment art provides warmth against the technical HUD.
+- No rounded dashboard cards, generic gradients, or detached menu chrome.
 
-### Mission 6: Citadel Run
+## Battle Mode
 
-- Theme: fortress approach, trench interior, final core chamber
-- Goal: multi-phase siege with short checkpoint splits
-- Mid-mission set piece: shield gate breach
-- Final boss: `Regent Dreadnought`
+Four local pilots share one wraparound arena. The mode-select screen supports:
 
-## Enemy Roster
+- Point Match: first pilot to 10 hits;
+- Battle Royal: three lives, last active pilot wins;
+- Time Battle: highest score after 90 seconds.
 
-### Standard Enemies
+P1 uses WASD/Space, P2 arrows/Enter, P3 IJKL/O, and P4 TFGH/Y.
 
-- `Needle Drone`: fast, low health, direct rush pattern
-- `Pike Interceptor`: medium speed strafing fighter
-- `Bramble Bomber`: slow ship that drops mines
-- `Static Turret`: ground or wall unit with telegraphed beam
-- `Shard Sniper`: low fire rate, high damage, laser telegraph
-- `Scarab Swarm`: weak pack enemy used in hive and ruin levels
+## Expert Difficulty
 
-### Elite Enemies
-
-- `Crown Ace`: aggressive duelist with dodge behavior
-- `Pulse Engineer`: support ship that buffs nearby enemies
-
-### Boss Design Rules
-
-- every boss has `2-3` readable weak points
-- every boss has one movement phase and one bullet-pattern phase
-- every boss uses destructible sub-components before final core damage
-- every boss introduces one mechanic already seen in the mission
-
-## Scoring and Rewards
-
-Score comes from:
-
-- enemy kills
-- weak-point destruction
-- combo timer upkeep
-- mission objectives
-- no-damage sections
-- pilot rescues / optional salvage crates
-
-Post-mission rank:
-
-- `C`, `B`, `A`, `S`
-
-Rewards:
-
-- salvage currency
-- medal stamp
-- mission best-time
-- mission best-score
-
-## Menu and UX Flow
-
-### Front-End Flow
-
-1. Splash / boot
-2. Main menu
-3. Campaign select
-4. Options
-5. Credits
-
-### Pause Flow
-
-1. Resume
-2. Restart checkpoint
-3. Options
-4. Quit to menu
-
-### HUD
-
-- top-left: hull, shield, boost
-- top-right: score, combo, mission objective
-- bottom-left: support cooldown and weapon status
-- bottom-right: minimap / threat radar
-- center: crosshair, charge reticle, boss warning text
-
-## Audio Direction
-
-Music direction:
-
-- FM-synth and chiptune hybrid
-- mission tracks at `130-160 BPM`
-- boss layers add percussion and bass aggression
-- menu uses slower heroic synthwave theme
-
-Sound effect direction:
-
-- crunchy laser transients
-- warm shield impact tone
-- layered explosion with low sub hit
-- clean UI bleeps
-- short radio-filtered portrait dialogue stingers
-
-Minimum audio list:
-
-- `8` music tracks
-- `24+` SFX
-- `6` short radio cue stingers
+All 15 medals unlock Expert. Expert reduces vehicle shields to 75%, increases enemy
+health and approach speed, accelerates formations, raises incoming damage, and awards a
+1.5× score premium.
 
 ## Definition of Done
 
-The design is complete when the build includes:
+Completion of the full rewrite requires authoritative evidence for all of the following:
 
-- six playable missions and six bosses
-- keyboard + mouse controls exactly as defined above
-- main menu, options, pause, results, and credits screens
-- persistent upgrades and save data
-- full retro art set generated through Retro Diffusion
-- music and sound effects integrated through Phaser audio
-- modern VFX layer: lights, particles, camera shake, flashes, and shield/boost feedback
+- fifteen reachable and completable missions across the campaign graph;
+- rail and all-range flight modes with distinct handling;
+- interceptor, skimmer, and submersible visuals and mechanics;
+- laser levels, charge lock, bombs, boost, brake, rolls, U-turns, shield and wing damage;
+- squad rescue/state, mission radio, route conditions, boss weak points, score and medals;
+- menu, briefing, pause, results, retry, credits, persistent route progress and expert unlock;
+- mission-specific encounters/objectives and a full beginning-to-ending campaign path;
+- guided training, medal-gated Expert behavior, and all three four-player battle modes;
+- passing type, unit, build, and browser tests plus visual inspection of representative states.
 
-Implementation note:
-
-- for concrete build details, do not infer from this file alone; pair it with `docs/starferret-implementation-bible.md`, `docs/starferret-combat-spec.md`, and `docs/starferret-mission-spec.md`
+This document defines the target. `docs/progress.md` records what current evidence has
+actually proven; it must not claim completion simply because a narrower automated test passes.

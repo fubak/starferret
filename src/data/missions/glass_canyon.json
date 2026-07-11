@@ -4,11 +4,16 @@
   "tilemap": "tilemap_glass_canyon",
   "playerSpawn": "spawn_entry",
   "bossId": "razor_mole",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1650,
   "objectives": [
     { "id": "clear_turrets", "type": "kill_group", "target": "static_turret", "count": 6 },
     { "id": "survive_collapse", "type": "survive", "durationMs": 45000 },
     { "id": "destroy_boss", "type": "boss", "target": "razor_mole" }
   ],
-  "waves": []
+  "waves": [
+    { "id": "gc_wave1", "trigger": "scroll", "scrollDistance": 200, "spawns": [ { "enemyId": "needle_drone", "count": 4, "spawnPointIds": [] } ] },
+    { "id": "gc_wave2", "trigger": "scroll", "scrollDistance": 600, "spawns": [ { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": [] } ] },
+    { "id": "gc_wave3", "trigger": "scroll", "scrollDistance": 900, "spawns": [ { "enemyId": "static_turret", "count": 2, "spawnPointIds": [] }, { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": [] } ] },
+    { "id": "gc_wave4", "trigger": "scroll", "scrollDistance": 1100, "spawns": [ { "enemyId": "needle_drone", "count": 6, "spawnPointIds": [] } ] }
+  ]
 }

@@ -24,6 +24,10 @@ This file enumerates the concrete graphics needed to implement the game. Generat
 
 | Filename | Size | Style | Prompt |
 | --- | --- | --- | --- |
+| `portrait_kite.png` | `128x128` | built-in image generation | `original amber-furred mustelid ace pilot, gunmetal helmet, orange pressure collar, 1990s console pixel-art radio portrait` |
+| `portrait_mica.png` | `128x128` | built-in image generation | `original silver-gray ferret tactical pilot, compact helmet, cyan pressure collar, 1990s console pixel-art radio portrait` |
+| `portrait_bramble.png` | `128x128` | built-in image generation | `original black-and-cream badger support pilot, reinforced helmet, green pressure collar, 1990s console pixel-art radio portrait` |
+| `portrait_command.png` | `128x128` | built-in image generation | `original dark-brown ferret mission-control officer, headset, gold-trim uniform, 1990s console pixel-art radio portrait` |
 | `portrait_sable_voss.png` | `192x192` | `rd_pro__default` | `anthropomorphic ferret ace pilot portrait bust, orange fur, narrow muzzle, black nose, confident grin, retro sci-fi flight suit, transparent background` |
 | `portrait_rook.png` | `192x192` | `rd_pro__default` | `anthropomorphic ferret squad pilot portrait bust, darker brown fur, disciplined expression, retro sci-fi pilot jacket, transparent background` |
 | `portrait_bram.png` | `192x192` | `rd_pro__default` | `anthropomorphic badger-like heavy pilot ally portrait bust, armored flight harness, reliable expression, transparent background` |
@@ -64,6 +68,9 @@ This file enumerates the concrete graphics needed to implement the game. Generat
 
 | Filename | Size | Style | Prompt |
 | --- | --- | --- | --- |
+| `bg_frost_relay.png` | `960x540` | built-in image generation | `alien polar relay basin in a violent whiteout, ice cliffs, damaged communications spire, cyan aurora, original 1990s console-inspired pixel art, clear central flight corridor` |
+| `bg_titan_wastes.png` | `960x540` | built-in image generation | `forbidden ochre desert world, colossal fossil arches, alien ruins, ground batteries, original 1990s console-inspired pixel art, central skimmer route` |
+| `bg_polluted_meridian.png` | `960x540` | built-in image generation | `poisoned tropical ocean, luminous toxic water, drowned resort towers, refinery platforms and searchlights, original 1990s console-inspired pixel art` |
 | `bg_border_orbit_far.png` | `384x216` | `rd_plus__environment` | `orbital planet horizon, distant stars and refinery moon, retro pixel art background layer` |
 | `bg_border_orbit_mid.png` | `384x216` | `rd_plus__environment` | `mid-distance orbital structures and cargo lanes, retro pixel art parallax layer` |
 | `bg_border_orbit_near.png` | `384x216` | `rd_plus__environment` | `near debris and antenna silhouettes for orbital refinery mission, retro pixel art parallax layer` |

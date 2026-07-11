@@ -1,16 +1,27 @@
 {
   "id": "border_orbit",
   "displayName": "Border Orbit",
-  "tilemap": "tilemap_border_orbit",
   "playerSpawn": "spawn_start",
   "bossId": "corsair_carrier",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1850,
   "objectives": [
-    { "id": "destroy_fighters", "type": "kill_group", "target": "needle_drone", "count": 10 },
-    { "id": "escort_tanker", "type": "escort", "target": "tanker" },
+    { "id": "destroy_fighters", "type": "kill_group", "target": "needle_drone", "count": 12 },
+    { "id": "ascend_distance", "type": "survive", "durationMs": 120000 },
     { "id": "destroy_boss", "type": "boss", "target": "corsair_carrier" }
   ],
   "waves": [
-    { "id": "wave_1", "trigger": "time", "timeMs": 0, "spawns": [{ "enemyId": "needle_drone", "count": 6, "spawnPointIds": ["spawn_north"] }] }
+    { "id": "wave_1", "trigger": "time", "timeMs": 0, "spawns": [{ "enemyId": "needle_drone", "count": 4, "spawnPointIds": [] }] },
+    { "id": "wave_2", "trigger": "scroll", "scrollDistance": 380, "spawns": [
+      { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": [] }
+    ] },
+    { "id": "wave_3", "trigger": "scroll", "scrollDistance": 920, "spawns": [
+      { "enemyId": "needle_drone", "count": 5, "spawnPointIds": [] },
+      { "enemyId": "pike_interceptor", "count": 2, "spawnPointIds": [] },
+      { "enemyId": "scarab_swarm", "count": 6, "spawnPointIds": [] }
+    ] },
+    { "id": "wave_4", "trigger": "scroll", "scrollDistance": 1400, "spawns": [
+      { "enemyId": "needle_drone", "count": 3, "spawnPointIds": [] },
+      { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": [] }
+    ] }
   ]
 }

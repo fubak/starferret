@@ -4,11 +4,16 @@
   "tilemap": "tilemap_citadel_run",
   "playerSpawn": "spawn_entry",
   "bossId": "regent_dreadnought",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1900,
   "objectives": [
     { "id": "break_shield_gate", "type": "destroy_target", "target": "shield_gate" },
     { "id": "destroy_relays", "type": "destroy_target", "target": "relay", "count": 3 },
     { "id": "destroy_boss", "type": "boss", "target": "regent_dreadnought" }
   ],
-  "waves": []
+  "waves": [
+    { "id": "cr_wave1", "trigger": "scroll", "scrollDistance": 100, "spawns": [ { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": [] } ] },
+    { "id": "cr_wave2", "trigger": "scroll", "scrollDistance": 480, "spawns": [ { "enemyId": "needle_drone", "count": 4, "spawnPointIds": [] } ] },
+    { "id": "cr_wave3", "trigger": "scroll", "scrollDistance": 1000, "spawns": [ { "enemyId": "pike_interceptor", "count": 5, "spawnPointIds": [] } ] },
+    { "id": "cr_wave4", "trigger": "scroll", "scrollDistance": 1400, "spawns": [ { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": [] } ] }
+  ]
 }

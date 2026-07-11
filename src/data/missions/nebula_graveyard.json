@@ -4,11 +4,14 @@
   "tilemap": "tilemap_nebula_graveyard",
   "playerSpawn": "spawn_entry",
   "bossId": "wraith_frigate",
-  "bossTriggerZoneId": "boss_zone",
+  "bossTriggerScroll": 1750,
   "objectives": [
     { "id": "recover_blackboxes", "type": "kill_group", "target": "sniper", "count": 3 },
     { "id": "survive_mines", "type": "survive", "durationMs": 50000 },
     { "id": "destroy_boss", "type": "boss", "target": "wraith_frigate" }
   ],
-  "waves": []
+  "waves": [
+    { "id": "ng_wave1", "trigger": "scroll", "scrollDistance": 180, "spawns": [ { "enemyId": "pike_interceptor", "count": 2, "spawnPointIds": [] }, { "enemyId": "needle_drone", "count": 3, "spawnPointIds": [] } ] },
+    { "id": "ng_wave2", "trigger": "scroll", "scrollDistance": 700, "spawns": [ { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": [] } ] }
+  ]
 }

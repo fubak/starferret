@@ -1,5 +1,39 @@
 # Star Ferret Art Pipeline and Budget
 
+## Current Sprite Inventory
+
+These assets are live in `public/assets/sprites/` and loaded by `PreloadScene`:
+
+| File | Source | Size (px) | Display size |
+| --- | --- | --- | --- |
+| `ship_player.png` | grok HD generation | 1024×1024 | 96×96 |
+| `ship_enemy_needle.png` | grok HD generation | 1024×1024 | 64×64 |
+| `ship_enemy_pike.png` | grok early-pass generation | 32×32 | default |
+| `bg_stars.png` | `gen_sprites.py` (procedural LCG) | 960×540 | full canvas |
+| `proj_blaster.png` | `gen_sprites.py` (char grid) | 16×16 | 16×16 |
+| `pickup_health.png` | grok early-pass generation | 16×16 | 32×32 |
+| `pickup_shield.png` | grok early-pass generation | 16×16 | 32×32 |
+| `pickup_boost.png` | grok early-pass generation | 16×16 | 32×32 |
+
+### Sprite generation workflow
+
+**HD ships** — generated with `grok --always-approve -p "<prompt>"`. Key constraints:
+- Do not specify pixel dimensions smaller than 512 in the prompt; grok enforces a 512-total-pixel minimum.
+- Ask for "at least 256×256" or omit dimensions entirely; grok will default to a large canvas.
+- Results are 1024×1024 PNG with transparent backgrounds.
+- After generation, copy the output to `public/assets/sprites/<key>.png`.
+- In entity code, call `setDisplaySize(w, h)` and `body.setCircle(r, displayW/2 - r, displayH/2 - r)` so the physics circle centers correctly on the scaled visual.
+
+**Procedural assets** — `gen_sprites.py` (pure Python stdlib, gitignored) generates `bg_stars.png` and `proj_blaster.png`. Run with `python3 gen_sprites.py` to regenerate.
+
+---
+
+## Planned Art Direction (Retro Diffusion)
+
+The sections below describe the target art style and Retro Diffusion generation plan for a full production pass. Not yet implemented.
+
+---
+
 ## Reference Direction
 
 Primary character reference:
