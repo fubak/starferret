@@ -1,7 +1,8 @@
 import Phaser from "phaser";
 import enemiesData from "../../data/enemies.json";
 import { placeholderMaps } from "../../data/maps/placeholderMaps";
-import { MISSION_DIFFICULTY, NG_PLUS_SCALING, SPRITE_REF_WIDTH } from "../config/constants";
+import { DifficultyMultipliers, MISSION_DIFFICULTY, NG_PLUS_SCALING } from "../config/constants";
+import { gameplaySpriteScale } from "../config/spriteScale";
 import { SaveService } from "./SaveService";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
 import { EnemyDefinition, MissionDefinition } from "../utils/types";
@@ -18,11 +19,14 @@ const ELITE_CHANCE = 0.2;
 export class SpawnSystem {
   private missionId: string;
   private ngPlusMultiplier: number;
+  private difficultyMult: DifficultyMultipliers;
 
   constructor(private scene: Phaser.Scene, private enemies: Phaser.Physics.Arcade.Group, missionId: string) {
     this.missionId = missionId;
-    const ngLevel = new SaveService().load().campaign.ngPlusLevel ?? 0;
+    const saveService = new SaveService();
+    const ngLevel = saveService.load().campaign.ngPlusLevel ?? 0;
     this.ngPlusMultiplier = 1 + ngLevel * NG_PLUS_SCALING;
+    this.difficultyMult = saveService.getDifficultyMultipliers();
   }
 
   spawnEnemy(enemyId: string, x: number, y: number, forceElite = false): EnemyShip | null {
@@ -33,13 +37,15 @@ export class SpawnSystem {
 
     const baseDef = enemyMap[enemyId] ?? enemyMap.needle_drone;
 
-    // Apply per-mission difficulty scaling
-    const difficulty = (MISSION_DIFFICULTY[this.missionId] ?? 1) * this.ngPlusMultiplier;
+    // Apply per-mission difficulty scaling + player-chosen difficulty
+    const missionScale = (MISSION_DIFFICULTY[this.missionId] ?? 1) * this.ngPlusMultiplier;
+    const dm = this.difficultyMult;
     const scaledDef: EnemyDefinition = {
       ...baseDef,
-      hull: Math.floor(baseDef.hull * difficulty),
-      shield: Math.floor(baseDef.shield * difficulty),
-      speed: Math.floor(baseDef.speed * (1 + (difficulty - 1) * 0.5)), // speed scales at half rate
+      hull: Math.floor(baseDef.hull * missionScale * dm.enemyHull),
+      shield: Math.floor(baseDef.shield * missionScale * dm.enemyShield),
+      speed: Math.floor(baseDef.speed * (1 + (missionScale - 1) * 0.5) * dm.enemySpeed),
+      fireIntervalMs: baseDef.fireIntervalMs ? Math.floor(baseDef.fireIntervalMs * dm.enemyFireRate) : baseDef.fireIntervalMs,
     };
 
     const isElite = forceElite || (scaledDef.type !== "boss" && Math.random() < ELITE_CHANCE);
@@ -54,7 +60,7 @@ export class SpawnSystem {
         score: Math.floor(scaledDef.score * 1.5),
       };
       enemy.initialize(eliteDef);
-      const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+      const spriteScale = gameplaySpriteScale(this.scene.scale.width);
       enemy.setScale(spriteScale * 1.15);
       enemy.setTint(0xffdd44);
     } else {
@@ -77,7 +83,8 @@ export class SpawnSystem {
     const cameraTop = this.scene.cameras.main.scrollY;
     const xScale = this.scene.scale.width / MAP_REF_WIDTH;
     for (const entry of wave.spawns) {
-      for (let i = 0; i < entry.count; i += 1) {
+      const adjustedCount = Math.max(1, Math.round(entry.count * this.difficultyMult.enemySpawnCount));
+      for (let i = 0; i < adjustedCount; i += 1) {
         const spawnKey = entry.spawnPointIds[i % entry.spawnPointIds.length];
         const pt = map.spawnPoints[spawnKey] ?? map.spawnPoints.spawn_north;
         // Spawn enemies well above the current camera viewport for reaction time

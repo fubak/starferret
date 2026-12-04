@@ -31,6 +31,7 @@ export const ASSET_ENTRIES: AssetEntry[] = [
   // Branding
   image("branding.title", "branding", "title_star_ferret", "assets/images/branding/title_star_ferret.png"),
   image("branding.menu_keyart", "branding", "menu_keyart_hero", "assets/images/branding/menu_keyart_hero.png"),
+  image("branding.sable_hero", "branding", "branding_sable_hero", "assets/images/branding/branding_sable_hero.png", false),
 
   // UI
   image("ui.panel_main", "ui", "menu_panel_main", "assets/images/ui/menu_panel_main.png"),
@@ -47,6 +48,8 @@ export const ASSET_ENTRIES: AssetEntry[] = [
 
   // Ships — single top-down sprites, no spritesheets
   image("ship.player", "ships", "ship_player", "assets/images/ships/ship_player.png"),
+  image("ship.hawk", "ships", "ship_hawk", "assets/images/ships/ship_hawk.png"),
+  image("ship.sentinel", "ships", "ship_sentinel", "assets/images/ships/ship_sentinel.png"),
   image("ship.needle", "ships", "ship_enemy_needle", "assets/images/ships/ship_enemy_needle.png"),
   image("ship.pike", "ships", "ship_enemy_pike", "assets/images/ships/ship_enemy_pike.png"),
   image("ship.bramble", "ships", "ship_enemy_bramble", "assets/images/ships/ship_enemy_bramble.png"),
@@ -121,6 +124,24 @@ export const ASSET_ENTRIES: AssetEntry[] = [
   image("ui.icon_boost", "ui", "ui_icon_boost", "assets/images/ui/ui_icon_boost.png"),
   image("ui.icon_shield", "ui", "ui_icon_shield", "assets/images/ui/ui_icon_shield.png"),
   image("ui.icon_hull", "ui", "ui_icon_hull", "assets/images/ui/ui_icon_hull.png"),
+
+  // Equipment wings (optional — generate via rd:generate:pass1)
+  image("wing.scout", "ui", "wing_scout_wings", "assets/images/wings/wing_scout_wings.png", false),
+  image("wing.assault", "ui", "wing_assault_wings", "assets/images/wings/wing_assault_wings.png", false),
+  image("wing.guardian", "ui", "wing_guardian_wings", "assets/images/wings/wing_guardian_wings.png", false),
+  image("wing.stealth", "ui", "wing_stealth_wings", "assets/images/wings/wing_stealth_wings.png", false),
+  image("wing.overcharge", "ui", "wing_overcharge_wings", "assets/images/wings/wing_overcharge_wings.png", false),
+  image("wing.titan", "ui", "wing_titan_wings", "assets/images/wings/wing_titan_wings.png", false),
+
+  // Expert items (optional)
+  image("item.shield_generator", "ui", "item_shield_generator", "assets/images/items/item_shield_generator.png", false),
+  image("item.chrono_device", "ui", "item_chrono_device", "assets/images/items/item_chrono_device.png", false),
+  image("item.damage_amplifier", "ui", "item_damage_amplifier", "assets/images/items/item_damage_amplifier.png", false),
+  image("item.phase_shift", "ui", "item_phase_shift", "assets/images/items/item_phase_shift.png", false),
+  image("item.repair_nanites", "ui", "item_repair_nanites", "assets/images/items/item_repair_nanites.png", false),
+  image("item.emp_grenade", "ui", "item_emp_grenade", "assets/images/items/item_emp_grenade.png", false),
+  image("item.mirror_shield", "ui", "item_mirror_shield", "assets/images/items/item_mirror_shield.png", false),
+  image("item.overdrive_core", "ui", "item_overdrive_core", "assets/images/items/item_overdrive_core.png", false),
 
   // Backgrounds
   image("bg.border.far", "backgrounds", "bg_border_orbit_far", "assets/images/backgrounds/bg_border_orbit_far.png"),

@@ -12,7 +12,7 @@
   "optionalReward": 200,
   "objectives": [
     { "id": "break_shield_gate", "type": "kill_group", "target": "static_turret", "count": 6 },
-    { "id": "destroy_relays", "type": "kill_group", "target": "needle_drone", "count": 4 },
+    { "id": "destroy_relays", "type": "kill_group", "target": "needle_drone", "count": 10 },
     { "id": "speedrun_trench", "type": "timer", "durationMs": 150000, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "regent_dreadnought" }
   ],
@@ -20,59 +20,60 @@
     {
       "id": "wave_1", "trigger": "time", "timeMs": 0,
       "spawns": [
-        { "enemyId": "needle_drone", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_west"] },
+        { "enemyId": "needle_drone", "count": 20, "spawnPointIds": ["spawn_north", "spawn_north_west", "spawn_north_east"] },
         { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["trench_left", "trench_right"] }
       ]
     },
     {
-      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "id": "wave_2", "trigger": "time", "timeMs": 10000,
       "spawns": [
-        { "enemyId": "static_turret", "count": 4, "spawnPointIds": ["trench_left", "trench_right"] },
-        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["spawn_north_east"] },
-        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north"] }
+        { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["trench_left", "trench_right"] },
+        { "enemyId": "shard_sniper", "count": 5, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
-      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "id": "wave_3", "trigger": "time", "timeMs": 25000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
-        { "enemyId": "pulse_engineer", "count": 1, "spawnPointIds": ["relay_ring"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "scarab_swarm", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 3, "spawnPointIds": ["relay_ring"] }
       ]
     },
     {
       "id": "wave_4", "trigger": "objective", "objectiveId": "break_shield_gate",
       "spawns": [
-        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
-        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
-        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["relay_ring"] }
+        { "enemyId": "bramble_bomber", "count": 8, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "shard_sniper", "count": 5, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "crown_ace", "count": 3, "spawnPointIds": ["relay_ring", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
       "id": "wave_5", "trigger": "time", "timeMs": 70000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_west"] },
-        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["relay_ring", "core_center"] },
-        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "scarab_swarm", "count": 20, "spawnPointIds": ["spawn_north", "spawn_north_west", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 3, "spawnPointIds": ["relay_ring"] },
+        { "enemyId": "crown_ace", "count": 3, "spawnPointIds": ["spawn_north"] }
       ]
     },
     {
       "id": "wave_6", "trigger": "time", "timeMs": 110000,
       "spawns": [
-        { "enemyId": "static_turret", "count": 4, "spawnPointIds": ["core_wing_left", "core_wing_right"] },
-        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
-        { "enemyId": "bramble_bomber", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["spawn_north", "core_center"] }
+        { "enemyId": "static_turret", "count": 2, "spawnPointIds": ["core_wing_left", "core_wing_right"] },
+        { "enemyId": "shard_sniper", "count": 10, "spawnPointIds": ["spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "bramble_bomber", "count": 8, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "crown_ace", "count": 5, "spawnPointIds": ["spawn_north"] }
       ]
     },
     {
       "id": "wave_7", "trigger": "time", "timeMs": 160000,
       "spawns": [
-        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["core_center", "relay_ring"] },
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "scarab_swarm", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
-        { "enemyId": "pulse_engineer", "count": 2, "spawnPointIds": ["core_wing_left", "core_wing_right"] }
+        { "enemyId": "crown_ace", "count": 5, "spawnPointIds": ["core_center", "spawn_north"] },
+        { "enemyId": "pike_interceptor", "count": 20, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "scarab_swarm", "count": 20, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pulse_engineer", "count": 5, "spawnPointIds": ["core_wing_left", "core_wing_right"] }
       ]
     }
   ]

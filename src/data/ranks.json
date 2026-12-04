@@ -1,0 +1,195 @@
+{
+  "ranks": [
+    {
+      "rank": 1,
+      "displayName": "Cadet",
+      "xpRequired": 0,
+      "rewards": [
+        { "type": "title", "value": "Cadet" }
+      ]
+    },
+    {
+      "rank": 2,
+      "displayName": "Ensign",
+      "xpRequired": 100,
+      "rewards": [
+        { "type": "title", "value": "Ensign" },
+        { "type": "currency", "value": 50 }
+      ]
+    },
+    {
+      "rank": 3,
+      "displayName": "Lieutenant",
+      "xpRequired": 300,
+      "rewards": [
+        { "type": "title", "value": "Lieutenant" },
+        { "type": "currency", "value": 75 }
+      ]
+    },
+    {
+      "rank": 4,
+      "displayName": "Captain",
+      "xpRequired": 600,
+      "rewards": [
+        { "type": "title", "value": "Captain" },
+        { "type": "currency", "value": 100 },
+        { "type": "drone_unlock", "value": "scout_drone" }
+      ]
+    },
+    {
+      "rank": 5,
+      "displayName": "Commander",
+      "xpRequired": 1000,
+      "rewards": [
+        { "type": "title", "value": "Commander" },
+        { "type": "currency", "value": 150 },
+        { "type": "upgrade_slot", "value": 1 }
+      ]
+    },
+    {
+      "rank": 6,
+      "displayName": "Major",
+      "xpRequired": 1500,
+      "rewards": [
+        { "type": "title", "value": "Major" },
+        { "type": "currency", "value": 200 }
+      ]
+    },
+    {
+      "rank": 7,
+      "displayName": "Colonel",
+      "xpRequired": 2200,
+      "rewards": [
+        { "type": "title", "value": "Colonel" },
+        { "type": "currency", "value": 250 },
+        { "type": "ship_unlock", "value": "hawk" }
+      ]
+    },
+    {
+      "rank": 8,
+      "displayName": "Brigadier",
+      "xpRequired": 3000,
+      "rewards": [
+        { "type": "title", "value": "Brigadier" },
+        { "type": "currency", "value": 300 },
+        { "type": "wing_unlock", "value": "scout_wings" }
+      ]
+    },
+    {
+      "rank": 9,
+      "displayName": "General",
+      "xpRequired": 4000,
+      "rewards": [
+        { "type": "title", "value": "General" },
+        { "type": "currency", "value": 350 }
+      ]
+    },
+    {
+      "rank": 10,
+      "displayName": "Admiral",
+      "xpRequired": 5500,
+      "rewards": [
+        { "type": "title", "value": "Admiral" },
+        { "type": "currency", "value": 400 },
+        { "type": "ship_unlock", "value": "sentinel" },
+        { "type": "upgrade_slot", "value": 1 }
+      ]
+    },
+    {
+      "rank": 11,
+      "displayName": "Ace Pilot",
+      "xpRequired": 7500,
+      "rewards": [
+        { "type": "title", "value": "Ace Pilot" },
+        { "type": "currency", "value": 500 },
+        { "type": "drone_unlock", "value": "guardian_drone" }
+      ]
+    },
+    {
+      "rank": 12,
+      "displayName": "Wing Commander",
+      "xpRequired": 10000,
+      "rewards": [
+        { "type": "title", "value": "Wing Commander" },
+        { "type": "currency", "value": 600 }
+      ]
+    },
+    {
+      "rank": 13,
+      "displayName": "Fleet Captain",
+      "xpRequired": 13000,
+      "rewards": [
+        { "type": "title", "value": "Fleet Captain" },
+        { "type": "currency", "value": 750 },
+        { "type": "wing_unlock", "value": "assault_wings" }
+      ]
+    },
+    {
+      "rank": 14,
+      "displayName": "Star Marshal",
+      "xpRequired": 17000,
+      "rewards": [
+        { "type": "title", "value": "Star Marshal" },
+        { "type": "currency", "value": 900 },
+        { "type": "drone_unlock", "value": "artillery_drone" }
+      ]
+    },
+    {
+      "rank": 15,
+      "displayName": "Grand Admiral",
+      "xpRequired": 22000,
+      "rewards": [
+        { "type": "title", "value": "Grand Admiral" },
+        { "type": "currency", "value": 1000 },
+        { "type": "upgrade_slot", "value": 1 }
+      ]
+    },
+    {
+      "rank": 16,
+      "displayName": "Elite",
+      "xpRequired": 28000,
+      "rewards": [
+        { "type": "title", "value": "Elite" },
+        { "type": "currency", "value": 1200 }
+      ]
+    },
+    {
+      "rank": 17,
+      "displayName": "Legendary",
+      "xpRequired": 35000,
+      "rewards": [
+        { "type": "title", "value": "Legendary" },
+        { "type": "currency", "value": 1500 },
+        { "type": "wing_unlock", "value": "titan_wings" }
+      ]
+    },
+    {
+      "rank": 18,
+      "displayName": "Mythic",
+      "xpRequired": 45000,
+      "rewards": [
+        { "type": "title", "value": "Mythic" },
+        { "type": "currency", "value": 2000 }
+      ]
+    },
+    {
+      "rank": 19,
+      "displayName": "Cosmic",
+      "xpRequired": 60000,
+      "rewards": [
+        { "type": "title", "value": "Cosmic" },
+        { "type": "currency", "value": 2500 },
+        { "type": "upgrade_slot", "value": 1 }
+      ]
+    },
+    {
+      "rank": 20,
+      "displayName": "Transcendent",
+      "xpRequired": 80000,
+      "rewards": [
+        { "type": "title", "value": "Transcendent" },
+        { "type": "currency", "value": 5000 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "ships": [
+    {
+      "id": "viper",
+      "displayName": "Viper",
+      "description": "Balanced all-rounder with versatile loadout",
+      "textureKey": "ship_player",
+      "baseHull": 120,
+      "baseShield": 80,
+      "baseArmor": 0,
+      "acceleration": 900,
+      "maxSpeed": 165,
+      "drag": 800,
+      "boostMax": 100,
+      "boostDrainPerSecond": 30,
+      "boostRegenPerSecond": 18,
+      "boostMultiplier": 1.7,
+      "defaultWeaponId": "pulse_blaster",
+      "hitboxRadius": 10,
+      "unlockCost": 0,
+      "unlockCurrency": "salvage",
+      "modifiers": {
+        "fireRateMultiplier": 1.0,
+        "damageMultiplier": 1.0,
+        "shieldRegenMultiplier": 1.0,
+        "speedMultiplier": 1.0,
+        "pickupRadiusMultiplier": 1.0
+      },
+      "evolutions": [
+        {
+          "tier": 2,
+          "displayName": "Viper MK-II",
+          "textureKey": "ship_player",
+          "hullBonus": 20,
+          "shieldBonus": 15,
+          "armorBonus": 0,
+          "speedBonus": 10,
+          "cost": 200,
+          "currency": "salvage"
+        },
+        {
+          "tier": 3,
+          "displayName": "Viper MK-III",
+          "textureKey": "ship_player",
+          "hullBonus": 50,
+          "shieldBonus": 35,
+          "armorBonus": 1,
+          "speedBonus": 20,
+          "specialUpgrade": "dual_charge",
+          "cost": 150,
+          "currency": "crystals"
+        }
+      ]
+    },
+    {
+      "id": "hawk",
+      "displayName": "Hawk",
+      "description": "Fast interceptor trading durability for speed and firepower",
+      "textureKey": "ship_hawk",
+      "baseHull": 80,
+      "baseShield": 55,
+      "baseArmor": 0,
+      "acceleration": 1100,
+      "maxSpeed": 210,
+      "drag": 750,
+      "boostMax": 120,
+      "boostDrainPerSecond": 35,
+      "boostRegenPerSecond": 22,
+      "boostMultiplier": 1.9,
+      "defaultWeaponId": "arc_laser",
+      "hitboxRadius": 8,
+      "unlockCost": 300,
+      "unlockCurrency": "salvage",
+      "modifiers": {
+        "fireRateMultiplier": 1.15,
+        "damageMultiplier": 0.9,
+        "shieldRegenMultiplier": 0.85,
+        "speedMultiplier": 1.2,
+        "pickupRadiusMultiplier": 0.9
+      },
+      "evolutions": [
+        {
+          "tier": 2,
+          "displayName": "Hawk MK-II",
+          "textureKey": "ship_hawk",
+          "hullBonus": 10,
+          "shieldBonus": 10,
+          "armorBonus": 0,
+          "speedBonus": 20,
+          "cost": 250,
+          "currency": "salvage"
+        },
+        {
+          "tier": 3,
+          "displayName": "Hawk MK-III",
+          "textureKey": "ship_hawk",
+          "hullBonus": 20,
+          "shieldBonus": 20,
+          "armorBonus": 0,
+          "speedBonus": 35,
+          "specialUpgrade": "afterburner_dodge",
+          "cost": 175,
+          "currency": "crystals"
+        }
+      ]
+    },
+    {
+      "id": "sentinel",
+      "displayName": "Sentinel",
+      "description": "Heavy fortress built to absorb punishment and deal devastating area damage",
+      "textureKey": "ship_sentinel",
+      "baseHull": 180,
+      "baseShield": 120,
+      "baseArmor": 2,
+      "acceleration": 650,
+      "maxSpeed": 120,
+      "drag": 900,
+      "boostMax": 80,
+      "boostDrainPerSecond": 25,
+      "boostRegenPerSecond": 12,
+      "boostMultiplier": 1.4,
+      "defaultWeaponId": "nova_cannon",
+      "hitboxRadius": 14,
+      "unlockCost": 500,
+      "unlockCurrency": "salvage",
+      "modifiers": {
+        "fireRateMultiplier": 0.8,
+        "damageMultiplier": 1.15,
+        "shieldRegenMultiplier": 1.2,
+        "speedMultiplier": 0.85,
+        "pickupRadiusMultiplier": 1.1
+      },
+      "evolutions": [
+        {
+          "tier": 2,
+          "displayName": "Sentinel MK-II",
+          "textureKey": "ship_sentinel",
+          "hullBonus": 40,
+          "shieldBonus": 30,
+          "armorBonus": 1,
+          "speedBonus": 5,
+          "cost": 350,
+          "currency": "salvage"
+        },
+        {
+          "tier": 3,
+          "displayName": "Sentinel MK-III",
+          "textureKey": "ship_sentinel",
+          "hullBonus": 80,
+          "shieldBonus": 60,
+          "armorBonus": 2,
+          "speedBonus": 10,
+          "specialUpgrade": "nova_blast",
+          "cost": 200,
+          "currency": "crystals"
+        }
+      ]
+    }
+  ]
+}

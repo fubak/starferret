@@ -11,7 +11,7 @@
   "clearReward": 80,
   "optionalReward": 150,
   "objectives": [
-    { "id": "destroy_fighters", "type": "kill_group", "target": "needle_drone", "count": 8 },
+    { "id": "destroy_fighters", "type": "kill_group", "target": "needle_drone", "count": 10 },
     { "id": "escort_tanker", "type": "survive", "durationMs": 30000 },
     { "id": "rescue_engineers", "type": "reach_zone", "zoneId": "rescue_zone", "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "corsair_carrier" }
@@ -20,42 +20,42 @@
     {
       "id": "wave_1", "trigger": "time", "timeMs": 0,
       "spawns": [
-        { "enemyId": "needle_drone", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east"] }
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
-      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "id": "wave_2", "trigger": "time", "timeMs": 12000,
       "spawns": [
-        { "enemyId": "needle_drone", "count": 4, "spawnPointIds": ["spawn_north_west", "spawn_north"] },
-        { "enemyId": "pike_interceptor", "count": 2, "spawnPointIds": ["spawn_east"] }
+        { "enemyId": "needle_drone", "count": 20, "spawnPointIds": ["spawn_north_west", "spawn_north", "spawn_north_east"] },
+        { "enemyId": "pike_interceptor", "count": 5, "spawnPointIds": ["spawn_east", "spawn_west"] }
       ]
     },
     {
-      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "id": "wave_3", "trigger": "time", "timeMs": 28000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": ["spawn_west", "spawn_east"] },
-        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north"] }
+        { "enemyId": "pike_interceptor", "count": 10, "spawnPointIds": ["spawn_west", "spawn_east", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
       "id": "wave_4", "trigger": "objective", "objectiveId": "destroy_fighters",
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "needle_drone", "count": 4, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 20, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
       "id": "wave_5", "trigger": "time", "timeMs": 70000,
       "spawns": [
-        { "enemyId": "needle_drone", "count": 6, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] }
+        { "enemyId": "needle_drone", "count": 25, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] }
       ]
     },
     {
       "id": "wave_6", "trigger": "time", "timeMs": 110000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["dock_left", "dock_right"] },
-        { "enemyId": "needle_drone", "count": 6, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["dock_left", "dock_right", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 30, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     }
   ]

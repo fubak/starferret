@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import { DEPTH, SPRITE_REF_WIDTH, SPEED_REF_WIDTH } from "../../config/constants";
+import { DEPTH, SPEED_REF_WIDTH } from "../../config/constants";
+import { gameplaySpriteScale } from "../../config/spriteScale";
 import { EnemyDefinition } from "../../utils/types";
 import { ProjectileManager } from "../../systems/ProjectileManager";
 
@@ -56,13 +57,15 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
   speedMultiplier = 1;
   /** Temporary fire rate multiplier from engineer buff */
   fireRateMultiplier = 1;
+  /** When true, grid formation controls movement — AI skips movement but still fires. */
+  gridControlled = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, key = "ship_enemy_needle") {
     super(scene, x, y, key);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.ENEMY);
-    const spriteScale = Math.max(0.5, scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(scene.scale.width);
     this.setScale(spriteScale);
     this.baseScale = spriteScale;
     const hitRadius = 10 * spriteScale;
@@ -85,7 +88,7 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
 
     // Warp-in scale effect
     this.setScale(0.01);
-    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(this.scene.scale.width);
     this.scene.tweens.add({
       targets: this,
       scaleX: spriteScale,
@@ -128,64 +131,73 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
     const elapsed = time - this.flight.phaseStartedAt;
     const phaseT = Math.min(1, elapsed / this.flight.phaseDuration);
 
-    switch (this.definition.ai) {
-      case "needle":
-        this.updateNeedleAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      case "pike":
-        this.updatePikeAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      case "bomber":
-        this.updateBomberAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      case "turret":
-        this.updateTurretAI(time, player, body, speed);
-        break;
-      case "sniper":
-        this.updateSniperAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      case "swarm":
-        this.updateSwarmAI(time, player, body, speed, elapsed);
-        break;
-      case "ace":
-        this.updateAceAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      case "engineer":
-        this.updateEngineerAI(time, player, body, speed, elapsed, phaseT);
-        break;
-      default:
-        body.setVelocity(0, speed * 0.5);
-        break;
+    // Skip individual AI movement when grid formation is controlling position
+    if (!this.gridControlled) {
+      switch (this.definition.ai) {
+        case "needle":
+          this.updateNeedleAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        case "pike":
+          this.updatePikeAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        case "bomber":
+          this.updateBomberAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        case "turret":
+          this.updateTurretAI(time, player, body, speed);
+          break;
+        case "sniper":
+          this.updateSniperAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        case "swarm":
+          this.updateSwarmAI(time, player, body, speed, elapsed);
+          break;
+        case "ace":
+          this.updateAceAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        case "engineer":
+          this.updateEngineerAI(time, player, body, speed, elapsed, phaseT);
+          break;
+        default:
+          body.setVelocity(0, speed * 0.5);
+          break;
+      }
     }
 
     // Clamp enemy to visible camera viewport (keep on screen)
-    const cam = this.scene.cameras.main;
-    const maxY = cam.scrollY + cam.height * 0.55;
-    if (this.y > maxY) {
-      this.y = maxY;
-      if (body.velocity.y > 0) body.setVelocityY(0);
-    }
-    // Allow enemies above viewport only during enter phase (spawning in)
-    const minY = this.flight.phase === "enter"
-      ? cam.scrollY - 200
-      : cam.scrollY + 10;
-    if (this.y < minY) {
-      this.y = minY;
-      if (body.velocity.y < 0) body.setVelocityY(0);
+    // Grid-controlled enemies are positioned by the grid formation manager
+    if (!this.gridControlled) {
+      const cam = this.scene.cameras.main;
+      const maxY = cam.scrollY + cam.height * 0.55;
+      if (this.y > maxY) {
+        this.y = maxY;
+        if (body.velocity.y > 0) body.setVelocityY(0);
+      }
+      // Allow enemies above viewport only during enter phase (spawning in)
+      const minY = this.flight.phase === "enter"
+        ? cam.scrollY - 200
+        : cam.scrollY + 10;
+      if (this.y < minY) {
+        this.y = minY;
+        if (body.velocity.y < 0) body.setVelocityY(0);
+      }
     }
 
     // Face direction of movement (or toward player for stationary types)
     // Per-sprite rotation offset based on which way the sprite faces at rotation 0:
     //   UP: +PI/2,  RIGHT: 0,  DOWN: -PI/2,  LEFT: +PI
+    // Rotation offset to convert from sprite's native facing to atan2's "right = 0".
+    // If sprite natively faces UP, offset = +PI/2 (90° CW turns UP→RIGHT).
+    // If sprite faces RIGHT, offset = 0. If LEFT, offset = PI. If DOWN, offset = -PI/2.
     const rotOffsets: Record<string, number> = {
-      needle: Math.PI / 2,    // faces UP
-      pike: Math.PI,          // faces LEFT
-      bomber: Math.PI / 2,    // faces UP
-      turret: 0,              // faces RIGHT
-      sniper: Math.PI / 2,    // faces UP
-      swarm: -Math.PI / 2,    // faces DOWN
-      ace: Math.PI / 2,       // faces UP
-      engineer: Math.PI,      // faces LEFT
+      needle: Math.PI / 2,    // sprite faces UP
+      pike: Math.PI,          // sprite faces LEFT
+      bomber: Math.PI / 2,    // sprite faces UP
+      turret: 0,              // radially symmetric
+      sniper: Math.PI / 2,    // sprite faces UP
+      swarm: Math.PI / 2,     // scarab sprite faces UP
+      ace: Math.PI / 2,       // sprite faces UP
+      engineer: 0,            // sprite faces RIGHT
     };
     const offset = rotOffsets[this.definition.ai] ?? Math.PI / 2;
 
@@ -288,50 +300,68 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Needle Drone: 1942-style formation entry from top of screen.
-   * Flies in with formation offset, sweeps in a synchronized wave pattern,
-   * then loops back up off-screen to re-enter.
+   * Needle Drone: V-formation entry from top, then synchronized sweeping.
+   * The group leader (fi=0) sets the path, others maintain offset.
    */
   private updateNeedleAI(time: number, _player: Phaser.GameObjects.Components.Transform, body: Phaser.Physics.Arcade.Body, speed: number, elapsed: number, phaseT: number) {
     const screenW = this.scene.scale.width;
     const cam = this.scene.cameras.main;
     const fi = this.flight.formationIndex;
 
+    // V-formation offsets: leader in front center, wings spread back
+    const vOffsetX = (fi % 2 === 0 ? 1 : -1) * Math.ceil(fi / 2) * (screenW * 0.09);
+    const vOffsetY = Math.ceil(fi / 2) * 35;
+
     switch (this.flight.phase) {
       case "enter": {
-        // Fly down into screen in formation (staggered by index)
-        const formationX = screenW * 0.3 + (fi % 4) * (screenW * 0.12);
-        const targetY = cam.scrollY + cam.height * 0.12 + (fi % 3) * 40;
-        const dx = formationX - this.x;
+        // Fly in as a V-formation toward the upper screen zone
+        const leaderX = screenW * 0.5;
+        const leaderY = cam.scrollY + cam.height * 0.14;
+        const targetX = leaderX + vOffsetX;
+        const targetY = leaderY + vOffsetY;
+        const dx = targetX - this.x;
         const dy = targetY - this.y;
-        body.setVelocity(dx * 2, dy > 5 ? speed * 0.9 : 0);
+        body.setVelocity(dx * 2.5, dy > 5 ? speed * 1.0 : dy * 2);
 
         if (phaseT >= 1) {
           this.flight.phase = "sweep";
           this.flight.phaseStartedAt = time;
-          this.flight.phaseDuration = 4000 + fi * 300;
+          this.flight.phaseDuration = 5000;
           this.flight.baseY = this.y;
-          this.flight.entryDir *= -1;
+          this.flight.entryDir = 1;
         }
         break;
       }
       case "sweep": {
-        // Synchronized wave pattern — all needles move together
-        const wavePhase = elapsed * 0.002 + fi * 0.4;
-        const sweepX = Math.sin(wavePhase) * speed * 0.8;
-        const bobY = Math.cos(wavePhase * 0.7) * speed * 0.15;
-        body.setVelocity(sweepX, bobY);
+        // Formation sweep — all needles share the same base wave motion
+        // Leader (fi=0) defines the path, others follow with V-offset
+        const waveTime = (time - this.spawnTime) * 0.0018;
+        const leaderX = screenW * 0.5 + Math.sin(waveTime) * screenW * 0.3;
+        const leaderY = cam.scrollY + cam.height * 0.16 + Math.sin(waveTime * 0.6) * 30;
 
-        // Bounce off screen edges
-        if (this.x < 50) body.setVelocityX(Math.abs(sweepX));
-        if (this.x > screenW - 50) body.setVelocityX(-Math.abs(sweepX));
+        // Each unit targets its V-formation position relative to the virtual leader
+        const targetX = leaderX + vOffsetX;
+        const targetY = leaderY + vOffsetY;
+        const dx = targetX - this.x;
+        const dy = targetY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        // Smooth pursuit toward formation slot
+        const pursuitSpeed = speed * 1.2;
+        if (dist > 3) {
+          body.setVelocity((dx / dist) * pursuitSpeed, (dy / dist) * pursuitSpeed);
+        } else {
+          body.setVelocity(0, 0);
+        }
+
+        // Clamp to screen
+        if (this.x < 40) this.x = 40;
+        if (this.x > screenW - 40) this.x = screenW - 40;
 
         if (phaseT >= 1) {
-          // Loop back to sweep with new timing instead of retreating off-screen
           this.flight.phase = "sweep";
           this.flight.phaseStartedAt = time;
-          this.flight.phaseDuration = 3500 + Math.random() * 1500;
-          this.flight.entryDir *= -1;
+          this.flight.phaseDuration = 4000 + Math.random() * 1500;
         }
         break;
       }
@@ -339,48 +369,59 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Pike Interceptor: Fast diagonal sweep across the screen in formation.
-   * Enters from one side, streaks across at high speed, loops off-screen
-   * and returns from the opposite side.
+   * Pike Interceptor: Echelon formation sweep. Flies in a staggered
+   * diagonal line, all moving in the same direction with tight spacing.
    */
   private updatePikeAI(time: number, _player: Phaser.GameObjects.Components.Transform, body: Phaser.Physics.Arcade.Body, speed: number, elapsed: number, phaseT: number) {
     const screenW = this.scene.scale.width;
     const cam = this.scene.cameras.main;
     const fi = this.flight.formationIndex;
 
+    // Echelon offset: each successive pike is further back and to the side
+    const echelonX = fi * 55 * this.flight.entryDir;
+    const echelonY = fi * 28;
+
     switch (this.flight.phase) {
       case "enter": {
-        // Diagonal entry from side, staggered by formation index
-        const targetY = cam.scrollY + 80 + fi * 35;
-        const dy = (targetY - this.y) * 2;
-        body.setVelocity(this.flight.entryDir * speed * 1.2, dy);
+        // Diagonal entry in echelon — tight stacked formation
+        const targetX = screenW * 0.5 + echelonX;
+        const targetY = cam.scrollY + 70 + echelonY;
+        const dx = targetX - this.x;
+        const dy = targetY - this.y;
+        body.setVelocity(dx * 2, dy > 5 ? speed * 1.0 : dy * 2);
+
         if (phaseT >= 1) {
           this.flight.phase = "sweep";
           this.flight.phaseStartedAt = time;
-          this.flight.phaseDuration = 2000;
+          this.flight.phaseDuration = 2500;
         }
         break;
       }
       case "sweep": {
-        // Fast horizontal strafe across upper screen
-        const bobY = Math.sin(elapsed * 0.003) * speed * 0.2;
-        body.setVelocity(this.flight.entryDir * speed * 1.4, bobY);
+        // Formation sweep — all pikes share the same base horizontal motion
+        const waveTime = (time - this.spawnTime) * 0.002;
+        const baseVx = Math.sin(waveTime) * speed * 1.3;
+        const baseVy = Math.cos(waveTime * 0.5) * speed * 0.2;
 
-        // Bounce off screen edges instead of flying off
-        if (this.x < 40) {
-          this.x = 40;
-          this.flight.entryDir = 1;
-        }
-        if (this.x > screenW - 40) {
-          this.x = screenW - 40;
-          this.flight.entryDir = -1;
-        }
+        // Each pike adjusts velocity to maintain its echelon position
+        const leaderX = screenW * 0.5 + Math.sin(waveTime * 0.8) * screenW * 0.3;
+        const leaderY = cam.scrollY + cam.height * 0.13;
+        const targetX = leaderX + echelonX;
+        const targetY = leaderY + echelonY;
+        const dx = targetX - this.x;
+        const dy = targetY - this.y;
+
+        // Blend formation-keeping with base sweep
+        body.setVelocity(baseVx + dx * 1.5, baseVy + dy * 1.5);
+
+        // Bounce off screen edges
+        if (this.x < 40) { this.x = 40; this.flight.entryDir = 1; }
+        if (this.x > screenW - 40) { this.x = screenW - 40; this.flight.entryDir = -1; }
 
         if (phaseT >= 1) {
-          // Start new sweep in current direction
           this.flight.phase = "sweep";
           this.flight.phaseStartedAt = time;
-          this.flight.phaseDuration = 1800 + Math.random() * 800;
+          this.flight.phaseDuration = 2000 + Math.random() * 800;
         }
         break;
       }
@@ -464,33 +505,45 @@ export class EnemyShip extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Swarm (Scarab): Tight formation orbit in the upper screen zone.
-   * Multiple scarabs orbit together in a ring pattern, creating a
-   * rotating cloud of enemies that's hard to pick off.
+   * Swarm (Scarab): Tight ring formation that orbits as a unit.
+   * The ring drifts across the screen while all scarabs maintain
+   * evenly-spaced positions, creating a spinning wheel of enemies.
    */
   private updateSwarmAI(_time: number, _player: Phaser.GameObjects.Components.Transform, body: Phaser.Physics.Arcade.Body, speed: number, elapsed: number) {
     const cam = this.scene.cameras.main;
     const screenW = this.scene.scale.width;
     const fi = this.flight.formationIndex;
-    const groupSize = 5;
+    const groupSize = Math.max(3, fi + 1); // auto-detect group size from max index
 
-    const orbitRadius = 80 + Math.sin(elapsed * 0.0015) * 25;
-    const orbitSpeed = 0.0035;
+    // Ring formation with breathing radius
+    const baseRadius = 65 + Math.sin(elapsed * 0.0012) * 20;
+    const orbitSpeed = 0.003;
     const angle = elapsed * orbitSpeed + fi * (Math.PI * 2 / groupSize);
 
-    // Orbit center slowly drifts across the upper screen
-    const driftX = screenW * 0.5 + Math.sin(elapsed * 0.0006) * screenW * 0.25;
-    const centerY = cam.scrollY + cam.height * 0.25;
-    const targetX = driftX + Math.cos(angle) * orbitRadius;
-    const targetY = centerY + Math.sin(angle) * orbitRadius * 0.5;
+    // Ring center drifts in a figure-8 across the upper screen
+    const driftT = elapsed * 0.0005;
+    const centerX = screenW * 0.5 + Math.sin(driftT) * screenW * 0.28;
+    const centerY = cam.scrollY + cam.height * 0.22 + Math.sin(driftT * 2) * 30;
+
+    const targetX = centerX + Math.cos(angle) * baseRadius;
+    const targetY = centerY + Math.sin(angle) * baseRadius * 0.6;
 
     const dx = targetX - this.x;
     const dy = targetY - this.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
 
-    if (dist > 5) {
-      body.setVelocity((dx / dist) * speed * 1.3, (dy / dist) * speed * 1.3);
+    // Tight formation keeping — snap aggressively to slot
+    const pursuitSpeed = dist > 20 ? speed * 2.0 : speed * 1.4;
+    if (dist > 3) {
+      body.setVelocity((dx / dist) * pursuitSpeed, (dy / dist) * pursuitSpeed);
+    } else {
+      // At position — inherit orbit velocity for smooth motion
+      body.setVelocity(-Math.sin(angle) * speed * 0.6, Math.cos(angle) * speed * 0.3);
     }
+
+    // Keep on screen
+    if (this.x < 30) this.x = 30;
+    if (this.x > screenW - 30) this.x = screenW - 30;
   }
 
   /**

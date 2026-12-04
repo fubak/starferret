@@ -1,9 +1,11 @@
 import Phaser from "phaser";
-import { DODGE_VELOCITY_MULTIPLIER, MAX_CHARGE_MS, PLAYER_DEFAULTS, SPRITE_REF_WIDTH, SPEED_REF_WIDTH } from "../../config/constants";
+import { DIFFICULTY_MULTIPLIERS, DifficultyMultipliers, DODGE_VELOCITY_MULTIPLIER, MAX_CHARGE_MS, PLAYER_DEFAULTS, SPEED_REF_WIDTH } from "../../config/constants";
+import { gameplaySpriteScale } from "../../config/spriteScale";
 import { InputService } from "../../systems/InputService";
 import { CombatSystem } from "../../systems/CombatSystem";
 import { SaveService } from "../../systems/SaveService";
 import { ModifiedDefaults, UpgradeService } from "../../systems/UpgradeService";
+import { SaveData, ShipDefinition, ShipModifiers, StatusEffect, WingDefinition } from "../../utils/types";
 
 export type SupportMode = "missile_swarm" | "emp_pulse" | "drone_turret";
 
@@ -22,6 +24,53 @@ export interface PlayerSnapshot {
   isBoosting: boolean;
 }
 
+/**
+ * Fallback ShipDefinition that mirrors the original hardcoded PLAYER_DEFAULTS.
+ * Used when no ShipDefinition is provided (backward compatibility).
+ */
+export const DEFAULT_SHIP_DEF: ShipDefinition = {
+  id: "ship_player",
+  displayName: "Ferret Mk-I",
+  description: "Standard-issue interceptor. Balanced speed and firepower.",
+  textureKey: "ship_player",
+  baseHull: PLAYER_DEFAULTS.maxHull,
+  baseShield: PLAYER_DEFAULTS.maxShield,
+  baseArmor: PLAYER_DEFAULTS.armor,
+  acceleration: PLAYER_DEFAULTS.acceleration,
+  maxSpeed: PLAYER_DEFAULTS.maxSpeed,
+  drag: PLAYER_DEFAULTS.drag,
+  boostMax: PLAYER_DEFAULTS.boostMax,
+  boostDrainPerSecond: PLAYER_DEFAULTS.boostDrainPerSecond,
+  boostRegenPerSecond: PLAYER_DEFAULTS.boostRegenPerSecond,
+  boostMultiplier: PLAYER_DEFAULTS.boostMultiplier,
+  defaultWeaponId: "p_blast",
+  hitboxRadius: 10,
+  unlockCost: 0,
+  unlockCurrency: "salvage",
+} as const;
+
+/** Resolve ship modifiers with defaults of 1.0 for any missing keys. */
+function resolveModifiers(partial?: Partial<ShipModifiers>): ShipModifiers {
+  return {
+    fireRateMultiplier: partial?.fireRateMultiplier ?? 1,
+    damageMultiplier: partial?.damageMultiplier ?? 1,
+    shieldRegenMultiplier: partial?.shieldRegenMultiplier ?? 1,
+    speedMultiplier: partial?.speedMultiplier ?? 1,
+    pickupRadiusMultiplier: partial?.pickupRadiusMultiplier ?? 1,
+  };
+}
+
+/** Merge two modifier sets multiplicatively. */
+function mergeModifiers(a: ShipModifiers, b: Partial<ShipModifiers>): ShipModifiers {
+  return {
+    fireRateMultiplier: a.fireRateMultiplier * (b.fireRateMultiplier ?? 1),
+    damageMultiplier: a.damageMultiplier * (b.damageMultiplier ?? 1),
+    shieldRegenMultiplier: a.shieldRegenMultiplier * (b.shieldRegenMultiplier ?? 1),
+    speedMultiplier: a.speedMultiplier * (b.speedMultiplier ?? 1),
+    pickupRadiusMultiplier: a.pickupRadiusMultiplier * (b.pickupRadiusMultiplier ?? 1),
+  };
+}
+
 export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   hull: number;
   maxHull: number;
@@ -30,7 +79,19 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   armor: number;
   boost: number;
   maxBoost: number;
+
+  readonly shipDef: ShipDefinition;
+  readonly damageMultiplier: number;
+  readonly speedMultiplier: number;
+
+  /** Active status effects (for Phase 5 integration). */
+  statusEffects: StatusEffect[] = [];
+
+  private inputService!: InputService;
+  private combatSystem!: CombatSystem;
   private upgradeDefaults: ModifiedDefaults;
+  private difficultyMult: DifficultyMultipliers;
+  private resolvedModifiers: ShipModifiers;
 
   private lastFire = 0;
   private dodgeUntil = 0;
@@ -54,35 +115,133 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     scene: Phaser.Scene,
     x: number,
     y: number,
-    private inputService: InputService,
-    private combatSystem: CombatSystem
+    shipDef: ShipDefinition,
+    inputService: InputService,
+    combatSystem: CombatSystem,
+    save: SaveData,
+  );
+  /**
+   * Legacy constructor — loads save internally.
+   * @deprecated Prefer the ShipDefinition-based constructor.
+   */
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    inputService: InputService,
+    combatSystem: CombatSystem,
+  );
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    shipDefOrInput: ShipDefinition | InputService,
+    inputOrCombat: InputService | CombatSystem,
+    combatOrSave?: CombatSystem | SaveData,
+    maybeSave?: SaveData,
   ) {
-    super(scene, x, y, "ship_player");
+    // Determine which overload was called
+    const isLegacy = typeof (shipDefOrInput as ShipDefinition).baseHull !== "number";
+
+    let shipDef: ShipDefinition;
+    let inputService: InputService;
+    let combatSystem: CombatSystem;
+    let save: SaveData;
+
+    if (isLegacy) {
+      // Legacy: (scene, x, y, inputService, combatSystem)
+      shipDef = DEFAULT_SHIP_DEF;
+      inputService = shipDefOrInput as InputService;
+      combatSystem = inputOrCombat as CombatSystem;
+      const saveService = new SaveService();
+      save = saveService.load();
+    } else {
+      // New: (scene, x, y, shipDef, inputService, combatSystem, save)
+      shipDef = shipDefOrInput as ShipDefinition;
+      inputService = inputOrCombat as InputService;
+      combatSystem = combatOrSave as CombatSystem;
+      save = maybeSave as SaveData;
+    }
+
+    super(scene, x, y, shipDef.textureKey);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    // Apply upgrade-modified stats
-    const save = new SaveService().load();
+    this.shipDef = shipDef;
+    this.inputService = inputService;
+    this.combatSystem = combatSystem;
+
+    // --- Compute base stats from ShipDefinition ---
+    let baseHull = shipDef.baseHull;
+    let baseShield = shipDef.baseShield;
+    let baseArmor = shipDef.baseArmor;
+    let baseSpeed = shipDef.maxSpeed;
+
+    // Apply evolution tier bonuses (accumulate all tiers up to current)
+    const currentTier = save.campaign.shipEvolutionTiers[shipDef.id] ?? 1;
+    for (const evo of shipDef.evolutions ?? []) {
+      if (evo.tier <= currentTier) {
+        baseHull += evo.hullBonus;
+        baseShield += evo.shieldBonus;
+        baseArmor += evo.armorBonus;
+        baseSpeed += evo.speedBonus;
+      }
+    }
+
+    // Resolve ship modifiers (from ship definition)
+    let modifiers = resolveModifiers(shipDef.modifiers);
+
+    // Apply wing modifiers if equipped
+    // NOTE: Wing definitions are looked up externally; we only apply
+    // equippedWingId modifiers if a wing registry is available in scene data.
+    const wingDefs = (scene.data?.get?.("wingDefs") as Record<string, WingDefinition> | undefined);
+    if (save.campaign.equippedWingId && wingDefs) {
+      const wing = wingDefs[save.campaign.equippedWingId];
+      if (wing?.modifiers) {
+        modifiers = mergeModifiers(modifiers, wing.modifiers);
+      }
+    }
+
+    this.resolvedModifiers = modifiers;
+    this.damageMultiplier = modifiers.damageMultiplier;
+    this.speedMultiplier = modifiers.speedMultiplier;
+
+    // --- Apply upgrade-modified stats ---
     const { defaults } = UpgradeService.getModifiedDefaults(save.campaign.purchasedUpgrades);
+    const dm = DIFFICULTY_MULTIPLIERS[save.options.difficulty] ?? DIFFICULTY_MULTIPLIERS.normal;
+    this.difficultyMult = dm;
     this.upgradeDefaults = defaults;
-    this.maxHull = defaults.maxHull;
-    this.hull = defaults.maxHull;
-    this.maxShield = defaults.maxShield;
-    this.shield = defaults.maxShield;
-    this.armor = defaults.armor;
-    this.maxBoost = defaults.boostMax;
-    this.boost = defaults.boostMax;
+
+    // Hull: start from ship base, add upgrade delta, apply difficulty
+    const upgradeHullDelta = defaults.maxHull - PLAYER_DEFAULTS.maxHull;
+    this.maxHull = Math.floor((baseHull + upgradeHullDelta) * dm.playerHull);
+    this.hull = this.maxHull;
+
+    // Shield: start from ship base, add upgrade delta, apply difficulty + modifier
+    const upgradeShieldDelta = defaults.maxShield - PLAYER_DEFAULTS.maxShield;
+    this.maxShield = Math.floor((baseShield + upgradeShieldDelta) * dm.playerShield);
+    this.shield = this.maxShield;
+
+    // Armor: ship base + upgrade delta
+    const upgradeArmorDelta = defaults.armor - PLAYER_DEFAULTS.armor;
+    this.armor = baseArmor + upgradeArmorDelta;
+
+    // Boost: use upgrade-modified values (ship definition supplies the base)
+    const upgradeBoostDelta = defaults.boostMax - PLAYER_DEFAULTS.boostMax;
+    this.maxBoost = shipDef.boostMax + upgradeBoostDelta;
+    this.boost = this.maxBoost;
 
     // Scale sprites to match screen width
-    const spriteScale = Math.max(0.5, scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(scene.scale.width);
     this.setScale(spriteScale);
-    const hitRadius = 10 * spriteScale;
+    const hitRadius = shipDef.hitboxRadius * spriteScale;
     (this.body as Phaser.Physics.Arcade.Body).setCircle(hitRadius, (this.width / 2) - hitRadius, (this.height / 2) - hitRadius);
 
     this.setDepth(40);
-    this.setDrag(PLAYER_DEFAULTS.drag, PLAYER_DEFAULTS.drag);
+    this.setDrag(shipDef.drag, shipDef.drag);
     const speedScale = Math.max(1, scene.scale.width / SPEED_REF_WIDTH);
-    this.setMaxVelocity(PLAYER_DEFAULTS.maxSpeed * speedScale, PLAYER_DEFAULTS.maxSpeed * speedScale * 0.6);
+    const effectiveMaxSpeed = baseSpeed * modifiers.speedMultiplier;
+    this.setMaxVelocity(effectiveMaxSpeed * speedScale, effectiveMaxSpeed * speedScale * 0.6);
 
     // Grant brief invulnerability at spawn
     this.invulnerableUntil = scene.time.now + PlayerShip.SPAWN_INVULN_MS;
@@ -144,11 +303,11 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
       body.setAccelerationX(0);
     } else {
       // Keyboard movement
-      let accel = PLAYER_DEFAULTS.acceleration * speedScale;
+      let accel = this.shipDef.acceleration * speedScale;
       const boosting = this.inputService.isBoostHeld() && this.boost > 0 && move.x !== 0;
       if (boosting) {
-        accel *= PLAYER_DEFAULTS.boostMultiplier;
-        this.boost = Math.max(0, this.boost - PLAYER_DEFAULTS.boostDrainPerSecond * (deltaMs / 1000));
+        accel *= this.shipDef.boostMultiplier;
+        this.boost = Math.max(0, this.boost - this.shipDef.boostDrainPerSecond * (deltaMs / 1000));
       }
       if (move.x !== 0) {
         body.setAccelerationX(move.x * accel);
@@ -159,11 +318,11 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
 
     // Vertical: keyboard only
     const moveY = move.y * 0.6;
-    let accelY = PLAYER_DEFAULTS.acceleration * speedScale;
+    let accelY = this.shipDef.acceleration * speedScale;
     const boostingY = this.inputService.isBoostHeld() && this.boost > 0 && moveY !== 0;
     if (boostingY) {
-      accelY *= PLAYER_DEFAULTS.boostMultiplier;
-      this.boost = Math.max(0, this.boost - PLAYER_DEFAULTS.boostDrainPerSecond * (deltaMs / 1000));
+      accelY *= this.shipDef.boostMultiplier;
+      this.boost = Math.max(0, this.boost - this.shipDef.boostDrainPerSecond * (deltaMs / 1000));
     }
     if (moveY !== 0) {
       body.setAccelerationY(moveY * accelY);
@@ -198,16 +357,25 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
   }
 
   private updateRegen(deltaMs: number, time: number) {
+    // Boost regen — use upgrade-modified value with ship definition base
+    const upgradeBoostRegenDelta = this.upgradeDefaults.boostRegenPerSecond - PLAYER_DEFAULTS.boostRegenPerSecond;
+    const effectiveBoostRegen = this.shipDef.boostRegenPerSecond + upgradeBoostRegenDelta;
     if (this.boost < this.maxBoost) {
-      this.boost = Math.min(this.maxBoost, this.boost + this.upgradeDefaults.boostRegenPerSecond * (deltaMs / 1000));
+      this.boost = Math.min(this.maxBoost, this.boost + effectiveBoostRegen * (deltaMs / 1000));
     }
+
+    // Shield regen — apply ship modifier + difficulty
+    const shieldRegenRate = PLAYER_DEFAULTS.shieldRegenPerSecond * this.resolvedModifiers.shieldRegenMultiplier;
     if (time - this.lastDamageAt > this.upgradeDefaults.shieldRegenDelayMs && this.shield < this.maxShield) {
-      this.shield = Math.min(this.maxShield, this.shield + PLAYER_DEFAULTS.shieldRegenPerSecond * (deltaMs / 1000));
+      this.shield = Math.min(this.maxShield, this.shield + shieldRegenRate * this.difficultyMult.playerShieldRegen * (deltaMs / 1000));
     }
   }
 
   private firePrimary(time: number) {
-    if (time - this.lastFire < this.combatSystem.primaryIntervalMs) {
+    // Apply fire rate modifier to weapon interval
+    const baseInterval = this.combatSystem.weaponSystem.getFireInterval();
+    const interval = Math.max(40, Math.floor(baseInterval * (1 / this.resolvedModifiers.fireRateMultiplier)));
+    if (time - this.lastFire < interval) {
       return;
     }
     this.lastFire = time;
@@ -238,6 +406,11 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
       this.setAlpha(1);
       this.setTint(0xfff0f0);
     }
+  }
+
+  /** Grant permanent invulnerability (e.g. after boss defeat). */
+  setInvulnerable() {
+    this.invulnerableUntil = Number.MAX_SAFE_INTEGER;
   }
 
   applyDamage(amount: number): boolean {
@@ -313,5 +486,10 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
 
   isDead() {
     return this.hull <= 0;
+  }
+
+  /** Effective pickup magnet radius (upgrade + ship modifier). */
+  getPickupMagnetRadius(): number {
+    return Math.floor(this.upgradeDefaults.pickupMagnetRadius * this.resolvedModifiers.pickupRadiusMultiplier);
   }
 }

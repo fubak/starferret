@@ -1,34 +1,20 @@
 import Phaser from "phaser";
-import bossesData from "../../data/bosses.json";
-import pickupsData from "../../data/pickups.json";
+import dronesData from "../../data/drones.json";
 import { placeholderMaps } from "../../data/maps/placeholderMaps";
-import { AUTO_SCROLL_SPEED, CORRIDOR_HEIGHT, DEPTH, MAX_CHARGE_MS, RANK_BONUS_SALVAGE, SPEED_REF_WIDTH, SPRITE_REF_WIDTH } from "../config/constants";
-import { Boss } from "../entities/enemies/Boss";
+import { AUTO_SCROLL_SPEED, COMBO_THRESHOLDS, CORRIDOR_HEIGHT, DEPTH, RANK_BONUS_SALVAGE, SPEED_REF_WIDTH } from "../config/constants";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
-import { Mine } from "../entities/enemies/Mine";
-import { Pickup, PickupSpec } from "../entities/pickups/Pickup";
-import { PlayerShip } from "../entities/player/PlayerShip";
-import { CollisionSystem } from "../systems/CollisionSystem";
-import { CombatSystem, projectileDefinitions } from "../systems/CombatSystem";
+import { Drone } from "../entities/player/Drone";
+import { PlaySession } from "../systems/PlaySession";
 import { EnvironmentRenderer } from "../systems/EnvironmentRenderer";
-import { FXSystem } from "../systems/FXSystem";
+import { GridFormation } from "../systems/GridFormation";
 import { GameSession } from "../systems/GameSession";
-import { InputService } from "../systems/InputService";
 import { MissionDirector } from "../systems/MissionDirector";
-import { ProjectileManager } from "../systems/ProjectileManager";
-import { SaveService } from "../systems/SaveService";
-import { SpawnSystem } from "../systems/SpawnSystem";
-import { SynthAudio } from "../systems/SynthAudio";
-import { UIBuilder } from "../systems/UIBuilder";
 import { DialoguePanel } from "../ui/DialoguePanel";
 import { MissionBanner } from "../ui/MissionBanner";
-import { BossDefinition, MissionResult } from "../utils/types";
+import { DroneDefinition, MissionResult } from "../utils/types";
 
 /** Spawn-point X values in map data use a 480px reference width; scale to actual screen. */
 const MAP_REF_WIDTH = 480;
-
-const bossDefs = Object.fromEntries((bossesData as { bosses: BossDefinition[] }).bosses.map((boss) => [boss.id, boss])) as Record<string, BossDefinition>;
-const pickupDefs = (pickupsData as { pickups: PickupSpec[] }).pickups;
 
 interface AmbientNebula {
   x: number;
@@ -153,20 +139,10 @@ interface BackdropState {
 }
 
 export class GameplayScene extends Phaser.Scene {
-  private missionId = GameSession.selectedMissionId;
+  private missionId: string = GameSession.selectedMissionId;
 
-  private player!: PlayerShip;
-  private inputService!: InputService;
-  private combatSystem!: CombatSystem;
+  private play!: PlaySession;
   private missionDirector!: MissionDirector;
-  private projectileManager!: ProjectileManager;
-  private spawnSystem!: SpawnSystem;
-  private saveService!: SaveService;
-  private synthAudio!: SynthAudio;
-
-  private uiBuilder!: UIBuilder;
-  private fxSystem!: FXSystem;
-  private collisionSystem!: CollisionSystem;
   private missionBanner!: MissionBanner;
   private dialoguePanel!: DialoguePanel;
 
@@ -195,18 +171,30 @@ export class GameplayScene extends Phaser.Scene {
   private envRenderer!: EnvironmentRenderer;
   private initialCameraScrollY = 1;
 
-  private enemies!: Phaser.Physics.Arcade.Group;
-  private pickups!: Phaser.Physics.Arcade.Group;
-  private boss: Boss | null = null;
   private droneTurret: Phaser.GameObjects.Image | null = null;
   private droneFireAt = 0;
-  private activeMines: Mine[] = [];
-
-  private score = 0;
-  private comboKills = 0;
+  private persistentDrones: Drone[] = [];
   private missionTitle = "";
-  private _dodgeFxFired = false;
-  private _prevShieldFull = true;
+
+  private get player() { return this.play.player; }
+  private get inputService() { return this.play.inputService; }
+  private get combatSystem() { return this.play.combatSystem; }
+  private get projectileManager() { return this.play.projectileManager; }
+  private get spawnSystem() { return this.play.spawnSystem; }
+  private get saveService() { return this.play.saveService; }
+  private get synthAudio() { return this.play.synthAudio; }
+  private get uiBuilder() { return this.play.uiBuilder; }
+  private get fxSystem() { return this.play.fxSystem; }
+  private get enemies() { return this.play.enemies; }
+  private get pickups() { return this.play.pickups; }
+  private get boss() { return this.play.boss; }
+  private get activeMines() { return this.play.activeMines; }
+  private get activeGrid() { return this.play.activeGrid; }
+  private set activeGrid(g: GridFormation | null) { this.play.activeGrid = g; }
+  private get score() { return this.play.score; }
+  private set score(v: number) { this.play.score = v; }
+  private get comboKills() { return this.play.comboKills; }
+  private set comboKills(v: number) { this.play.comboKills = v; }
 
   constructor() {
     super("Gameplay");
@@ -218,23 +206,17 @@ export class GameplayScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.fadeIn(500, 0, 0, 0);
-    this.saveService = new SaveService();
-    this.synthAudio = new SynthAudio(this.saveService);
-    this.synthAudio.init();
-    this.inputService = new InputService(this);
-    this.projectileManager = new ProjectileManager(this, projectileDefinitions);
-    this.combatSystem = new CombatSystem(this, this.projectileManager);
+    this.play = new PlaySession({
+      scene: this,
+      missionId: this.missionId,
+      clampMode: "viewport",
+      bossMode: "campaign",
+    });
+    this.play.init();
+
+    const save = this.saveService.load();
     this.missionDirector = new MissionDirector(this);
-
-    this.enemies = this.physics.add.group({ classType: EnemyShip, runChildUpdate: false, maxSize: 120 });
-    this.pickups = this.physics.add.group({ classType: Pickup, runChildUpdate: false, maxSize: 60 });
-
-    this.spawnSystem = new SpawnSystem(this, this.enemies, this.missionId);
-    this.player = new PlayerShip(this, this.scale.width * 0.5, this.scale.height * 0.85, this.inputService, this.combatSystem);
-    this.uiBuilder = new UIBuilder(this);
-    this.uiBuilder.buildHUD();
-    this.fxSystem = new FXSystem(this);
-    this.collisionSystem = new CollisionSystem(this);
+    this.play.setBossDefeatCallback(() => this.missionDirector.markBossDefeated());
     this.missionBanner = new MissionBanner(this);
     this.dialoguePanel = new DialoguePanel(this);
 
@@ -243,99 +225,53 @@ export class GameplayScene extends Phaser.Scene {
 
     this.createMissionVisuals();
 
-    this.combatSystem.on("score", (stats) => {
-      this.score = stats.score;
-      this.comboKills = stats.comboKills;
-    });
-
-    this.combatSystem.on("kill", (enemy: EnemyShip) => {
-      this.spawnPickup(enemy.x, enemy.y);
-      if (enemy.definition?.type !== "boss") {
-        const enemyId = enemy.definition?.id;
-        const destroyObjective = this.missionDirector
-          .getObjectives()
-          .find((obj) => obj.type === "kill_group" && !obj.completed && obj.raw.target === enemyId);
-        if (destroyObjective) {
-          this.missionDirector.incrementObjective(destroyObjective.id, 1);
-        }
-      }
-      this.fxSystem.spawnExplosionForEnemy(enemy.x, enemy.y, enemy.definition?.ai ?? "needle");
-      if (enemy.definition?.ai === "sniper") {
-        this.fxSystem.spawnArmorScrape(enemy.x, enemy.y);
-      }
-
-      // Hit stop for elite kills (ace/engineer)
-      const aiType = enemy.definition?.ai;
-      if (aiType === "ace" || aiType === "engineer") {
-        this.fxSystem.hitStop(40, 0.1);
-      }
-      this.synthAudio.play(aiType === "ace" || aiType === "engineer" ? "explosion_large" : "explosion_small");
-
-      // Combo celebration at thresholds
-      const stats = this.combatSystem.getStats();
-      const comboTier = stats.comboKills >= 20 ? 4 : stats.comboKills >= 12 ? 3 : stats.comboKills >= 5 ? 2 : 0;
-      if (comboTier >= 2) {
-        this.fxSystem.spawnComboCelebration(enemy.x, enemy.y, stats.comboKills, comboTier);
-        this.synthAudio.play("combo");
-      }
-    });
-
-    this.combatSystem.on("fire", () => {
-      this.fxSystem.spawnMuzzleFlash(this.player.x, this.player.y - 16);
-      this.synthAudio.play("laser_fire");
-    });
-
-    this.combatSystem.on("emp", (emp: { x: number; y: number; radius: number; stunMs: number }) => {
-      this.projectileManager.clearEnemyProjectiles();
-      this.enemies.children.each((entry) => {
-        const enemy = entry as EnemyShip;
-        if (!enemy.active) {
-          return;
-        }
-        if (Phaser.Math.Distance.Between(emp.x, emp.y, enemy.x, enemy.y) <= emp.radius) {
-          enemy.stun(emp.stunMs);
-        }
-      });
-      this.fxSystem.spawnEffect("emp", emp.x, emp.y);
-      this.synthAudio.play("emp");
-    });
-
-    this.combatSystem.on("playerdamaged", (info: { amount: number; dead: boolean }) => {
-      if (info.dead) {
-        this.synthAudio.play("player_death");
+    this.play.wireEvents({
+      onPlayerDeath: () => {
         this.fxSystem.playPlayerDeath(this.player.x, this.player.y, () => {
           this.synthAudio.stopMusic();
           this.scene.start("MainMenu");
         });
-      } else {
-        this.synthAudio.play("hit_player");
-      }
-    });
-
-    this.combatSystem.on("emergencydrop", (pos: { x: number; y: number }) => {
-      const pool = this.pickups.get(pos.x, pos.y, "pickup_salvage") as Pickup;
-      if (pool) {
-        const hullSpec = pickupDefs.find((p) => p.id === "health_small");
-        if (hullSpec) {
-          pool.initialize(hullSpec);
-          this.fxSystem.spawnPickupText(pos.x, pos.y, "EMERGENCY!", "#ff4444");
+      },
+      onKill: (enemy) => {
+        if (enemy.definition?.type !== "boss") {
+          const enemyId = enemy.definition?.id;
+          const destroyObjective = this.missionDirector
+            .getObjectives()
+            .find((obj) => obj.type === "kill_group" && !obj.completed && obj.raw.target === enemyId);
+          if (destroyObjective) {
+            this.missionDirector.incrementObjective(destroyObjective.id, 1);
+          }
         }
-      }
+        const killComboTier = 1 + COMBO_THRESHOLDS.filter((threshold) => this.comboKills >= threshold).length - 1;
+        const killPoints = enemy.definition?.type === "boss" ? 2000 : (enemy.definition?.score ?? 100);
+        const totalPoints = killPoints * killComboTier;
+        const scoreColor = killComboTier >= 3 ? "#ffdd44" : killComboTier >= 2 ? "#88ffcc" : "#cccccc";
+        this.fxSystem.spawnPickupText(enemy.x, enemy.y - 12, `+${totalPoints}`, scoreColor);
+
+        this.time.delayedCall(100, () => {
+          const aliveCount = this.enemies.getChildren().filter((e) => (e as EnemyShip).active).length;
+          if (aliveCount <= 0) {
+            this.missionDirector.notifyWaveCleared();
+          }
+        });
+        if (enemy.definition?.ai === "sniper") {
+          this.fxSystem.spawnArmorScrape(enemy.x, enemy.y);
+        }
+      },
+      onDroneDrop: (pos) => {
+        if (this.droneTurret) {
+          this.droneTurret.destroy();
+        }
+        this.droneTurret = this.add.image(pos.x, pos.y, "support_drone_sprite").setScale(0.8).setDepth(DEPTH.ENEMY);
+        this.droneFireAt = this.time.now + 180;
+        this.time.delayedCall(8000, () => {
+          this.droneTurret?.destroy();
+          this.droneTurret = null;
+        });
+      },
     });
 
-    this.combatSystem.on("drone", (pos: { x: number; y: number }) => {
-      if (this.droneTurret) {
-        this.droneTurret.destroy();
-      }
-      this.droneTurret = this.add.image(pos.x, pos.y, "support_drone_sprite").setScale(0.8).setDepth(DEPTH.ENEMY);
-      this.droneFireAt = this.time.now + 180;
-      this.time.delayedCall(8000, () => {
-        this.droneTurret?.destroy();
-        this.droneTurret = null;
-      });
-    });
-
-    this.missionDirector.on("missionstart", (mission) => {
+    this.missionDirector.on("missionstart", (mission: { displayName: string }) => {
       this.missionTitle = mission.displayName;
       this.missionBanner.show(mission.displayName);
     });
@@ -357,18 +293,32 @@ export class GameplayScene extends Phaser.Scene {
         return;
       }
       const spawned = this.spawnSystem.spawnWaveFromMission(mission, waveId);
+
+      // Create Space Invaders grid formation for non-turret waves
+      const gridEnemies = spawned.filter((e) => e.definition?.ai !== "turret");
+      if (gridEnemies.length >= 2) {
+        // Wide grid like Space Invaders: prefer 8-10 columns, at least 5
+        const cols = Math.min(gridEnemies.length, Math.max(5, Math.min(10, Math.ceil(gridEnemies.length / 4))));
+        const grid = new GridFormation(this);
+        const slots = GridFormation.assignGrid(gridEnemies, cols);
+        gridEnemies.forEach((enemy, i) => {
+          grid.addMember(enemy, slots[i].row, slots[i].col);
+        });
+        this.activeGrid = grid;
+      }
+
       // Assign formation indices and wire mine-drop events
       spawned.forEach((enemy, index) => {
         enemy.setFormationIndex(index);
-        this.bindEnemyFx(enemy);
+        this.play.bindEnemyFx(enemy);
         if (enemy.definition?.ai === "bomber") {
           enemy.on("dropmine", (pos: { x: number; y: number }) => {
-            this.spawnMine(pos.x, pos.y);
+            this.play.spawnMine(pos.x, pos.y);
           });
         }
         if (enemy.definition?.ai === "engineer") {
           enemy.on("supportpulse", (pulse: { x: number; y: number; radius: number }) => {
-            this.applyEngineerBuff(pulse.x, pulse.y, pulse.radius);
+            this.play.applyEngineerBuff(pulse.x, pulse.y, pulse.radius);
           });
         }
       });
@@ -381,23 +331,13 @@ export class GameplayScene extends Phaser.Scene {
         const cam = this.cameras.main;
         const bx = cam.scrollX + cam.width * 0.5;
         const by = cam.scrollY + cam.height * 0.18;
-        this.spawnBoss(bossId, bx, by);
+        this.play.spawnBoss(bossId, bx, by);
       });
     });
 
     this.missionDirector.on("missioncomplete", () => this.finishMission());
 
-    this.collisionSystem.wire({
-      player: this.player,
-      enemies: this.enemies,
-      pickups: this.pickups,
-      projectileManager: this.projectileManager,
-      combat: this.combatSystem,
-      fxSystem: this.fxSystem,
-      onEnemyKilled: () => undefined,
-      onPickup: (pickup) => this.collectPickup(pickup),
-      getBoss: () => this.boss,
-    });
+    this.play.wireCollisions();
 
     const map = placeholderMaps[this.missionId];
     const spawn = map.spawnPoints[map.id === "border_orbit" ? "spawn_start" : "spawn_entry"] ?? map.spawnPoints.spawn_start;
@@ -409,6 +349,18 @@ export class GameplayScene extends Phaser.Scene {
     cam.scrollX = 0;
     cam.scrollY = spawn.y - cam.height * 0.8;
     this.initialCameraScrollY = Math.max(1, cam.scrollY);
+
+    // Spawn persistent drone wingmen based on equipped drones
+    this.persistentDrones = [];
+    const equippedDroneIds = save.campaign.equippedDroneIds ?? [];
+    const droneDefs = (dronesData as { drones: DroneDefinition[] }).drones ?? [];
+    equippedDroneIds.forEach((droneId: string, index: number) => {
+      const droneDef = droneDefs.find((d: DroneDefinition) => d.id === droneId);
+      if (droneDef) {
+        const drone = new Drone(this, this.player, droneDef, index);
+        this.persistentDrones.push(drone);
+      }
+    });
 
     this.missionDirector.loadMission(this.missionId);
     this.synthAudio.startMusic(this.missionId);
@@ -463,135 +415,64 @@ export class GameplayScene extends Phaser.Scene {
     // --- Update parallax background layers ---
     for (let i = 0; i < this.parallaxLayers.length; i++) {
       const layer = this.parallaxLayers[i];
-      const driftX = Math.sin(time * 0.00008 * layer.driftX + i * 0.9) * (18 + i * 10) * (0.65 + backdropState.energy * 0.8);
-      const driftY = Math.cos(time * 0.00006 * layer.driftY + i * 0.7) * (14 + i * 8) * (0.75 + backdropState.haze * 0.5);
-      const pulse = 1 + Math.sin(time * 0.00005 * layer.pulse + i) * (0.01 + backdropState.energy * 0.012);
-      layer.image.setPosition(layer.baseX + driftX, layer.baseY + driftY);
+      const driftX = Math.sin(time * 0.00008 * layer.driftX + i * 0.9) * (12 + i * 6) * (0.65 + backdropState.energy * 0.8);
+      const pulse = 1 + Math.sin(time * 0.00005 * layer.pulse + i) * (0.008 + backdropState.energy * 0.008);
+      layer.image.setPosition(layer.baseX + driftX, layer.baseY);
       layer.image.setScale(layer.baseScaleX * pulse, layer.baseScaleY * pulse);
+      // Scroll tilePosition for endless vertical parallax
+      const tile = layer.image as unknown as Phaser.GameObjects.TileSprite;
+      if (tile.tilePositionY !== undefined) {
+        tile.tilePositionY -= layer.driftY * delta * 0.06;
+      }
       layer.image.setAlpha(layer.alpha * (0.72 + backdropState.density * 0.4 + 0.08 * Math.sin(time * 0.0001 + i * 0.5)));
     }
 
     // --- Update mission environment terrain ---
     this.envRenderer.update(time);
 
-    this.player.update(time, delta);
-
-    // --- Clamp player position to camera viewport bounds ---
-    const viewLeft = cam.scrollX;
-    const viewRight = cam.scrollX + cam.width;
-    const viewTop = cam.scrollY;
-    const viewBottom = cam.scrollY + cam.height;
-    const marginX = 8;
-    const marginTop = 8;
-    const marginBottom = this.player.displayHeight * 0.5 + 8;
-    this.player.x = Phaser.Math.Clamp(this.player.x, viewLeft + marginX, viewRight - marginX);
-    this.player.y = Phaser.Math.Clamp(this.player.y, viewTop + marginTop, viewBottom - marginBottom);
-
-    // --- Player engine trail (enhanced during boost) ---
-    const snap = this.player.getSnapshot();
-    if (snap.isBoosting) {
-      this.fxSystem.emitBoostTrail(this.player.x, this.player.y + 14);
-    } else {
-      this.fxSystem.emitEngineTrail(this.player.x, this.player.y + 14, 0x4488ff, 1);
-    }
-    // Dodge activation flash (fires once at start of dodge)
-    if (snap.isDodging && !this._dodgeFxFired) {
-      this._dodgeFxFired = true;
-      const body = this.player.body as Phaser.Physics.Arcade.Body;
-      this.fxSystem.spawnDodgeFlash(this.player.x, this.player.y, body.velocity.x > 0 ? 1 : -1);
-      this.synthAudio.play("dodge");
-    } else if (!snap.isDodging) {
-      this._dodgeFxFired = false;
+    const frameAlive = this.play.updateFrame(
+      time,
+      delta,
+      {
+        missionTitle: this.missionTitle,
+        objectives: this.missionDirector.getObjectives(),
+      },
+      {
+        skipPauseCheck: true,
+        sweepProjectiles: true,
+        rawDelta,
+      },
+    );
+    if (!frameAlive) {
+      return;
     }
 
-    this.enemies.children.each((entry) => {
-      const enemy = entry as EnemyShip;
-      if (!enemy.active) {
-        return;
-      }
-      enemy.updateAI(time, this.player, this.projectileManager);
-      // Enemy engine trails (less frequent)
-      if (Math.random() < 0.3) {
-        this.fxSystem.emitEnemyEngineTrail(enemy.x, enemy.y);
-      }
-    });
-
-    this.updateBoss(time);
     this.updateDroneTurret(time);
-    this.updateMines(time);
-    this.updatePickups(time);
-    this.sweepProjectileCollisions(rawDelta); // Use raw delta for accurate sweep
-
-    this.combatSystem.update(delta);
-    this.missionDirector.update(time);
-    this.detectZoneObjectives();
-
-    if (this.player.isDead()) {
-      return; // Death handled by playerdamaged event
-    }
-
-    // --- Update FX particle systems ---
-    const projPositions: { x: number; y: number; color?: number }[] = [];
-    for (const proj of this.projectileManager.activeProjectiles) {
-      if (proj.alive) {
-        projPositions.push({
-          x: proj.sprite.x,
-          y: proj.sprite.y,
-          color: proj.color ?? (proj.source === "player" ? 0x44aaff : 0xff4422),
-        });
-      }
-    }
-    this.fxSystem.updateParticles(delta, this.player.x, this.player.y, projPositions);
-
-    // --- Ambient environment lighting ---
+    this.updatePersistentDrones(time, delta);
     this.renderAmbientLighting(time);
 
-    // --- Charge aura visual ---
-    if (snap.chargeMs > 0) {
-      const chargeRatio = snap.chargeMs / MAX_CHARGE_MS;
-      this.fxSystem.renderChargeAura(this.player.x, this.player.y, Math.min(1, chargeRatio));
-    }
-
-    this.fxSystem.renderSupportModeState(this.player.x, this.player.y, snap.supportMode, snap.supportCooldownRemainingMs <= 0);
-    this.fxSystem.renderCriticalDamageSmoke(this.player.x, this.player.y, this.player.hull <= this.player.maxHull * 0.25);
-
-    // --- Shield regen glow ---
-    this.fxSystem.renderShieldRegenGlow(this.player.x, this.player.y, snap.isShieldRegenerating);
-
-    // --- Shield break / shield full flash ---
-    if (this.player.consumeShieldBreak()) {
-      this.fxSystem.spawnShieldBreak(this.player.x, this.player.y);
-      this.synthAudio.play("shield_break");
-    }
-    if (!this._prevShieldFull && snap.shield >= snap.maxShield && snap.maxShield > 0) {
-      this.fxSystem.spawnShieldFullFlash(this.player.x, this.player.y);
-    }
-    this._prevShieldFull = snap.shield >= snap.maxShield;
-
-    const save = this.saveService.load();
-    this.uiBuilder.refreshHUD({
-      ...snap,
-      score: this.score,
-      comboKills: this.comboKills,
-      missionTitle: this.missionTitle,
-      objectives: this.missionDirector.getObjectives(),
-      bossHpRatio: this.boss ? this.boss.hull / this.boss.maxHull : undefined,
-      bossPhase: this.boss ? this.boss.phase : undefined,
-      salvage: save.campaign.salvage,
-    });
-
-    this.fxSystem.lowHealthPulse(this.player.hull <= 25, time);
+    this.missionDirector.update(time);
+    this.detectZoneObjectives();
   }
 
-  private updatePickups(now: number) {
-    this.pickups.children.each((entry) => {
-      const pickup = entry as Pickup;
-      if (pickup.active) {
-        pickup.update(now);
-        // Render glow halo around each active pickup
-        this.fxSystem.renderPickupGlow(pickup.x, pickup.y, pickup.spec?.kind ?? "salvage", now);
+  private updatePersistentDrones(time: number, deltaMs: number) {
+    if (this.persistentDrones.length === 0) return;
+    // Find nearest active enemy for targeting
+    let nearestEnemy: EnemyShip | undefined;
+    let nearestDist = Infinity;
+    this.enemies.children.each((entry) => {
+      const enemy = entry as EnemyShip;
+      if (!enemy.active) return true;
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, enemy.x, enemy.y);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearestEnemy = enemy;
       }
+      return true;
     });
+    for (const drone of this.persistentDrones) {
+      drone.update(time, deltaMs, this.projectileManager, nearestEnemy);
+    }
   }
 
   private renderAmbientLighting(time: number) {
@@ -629,42 +510,6 @@ export class GameplayScene extends Phaser.Scene {
     );
 
     this.fxSystem.renderAmbientLights(lights);
-  }
-
-  private bindEnemyFx(enemy: EnemyShip) {
-    enemy.removeAllListeners("telegraph");
-    enemy.on("telegraph", (info: { type: string; x: number; y: number; angle?: number }) => {
-      if (info.type === "sniper") {
-        const cam = this.cameras.main;
-        const dx = Math.cos(info.angle ?? Math.PI / 2) * cam.height;
-        const dy = Math.sin(info.angle ?? Math.PI / 2) * cam.height;
-        this.fxSystem.warnSniperLine(info.x, info.y, info.x + dx, info.y + dy, 480);
-      } else if (info.type === "bomber") {
-        this.fxSystem.warnLane(info.x, info.y + 100, 72, 220, 420, 0xff8844);
-      } else if (info.type === "engineer") {
-        this.fxSystem.warnRing(info.x, info.y, 110, 420, 0x66ff99);
-      } else if (info.type === "ace") {
-        this.fxSystem.warnReticle(this.player.x, this.player.y, 20, 380, 0xffaa55, "DIVE");
-      } else {
-        this.fxSystem.warnReticle(info.x, info.y, 18, 300, 0xffcc66);
-      }
-    });
-  }
-
-  private bindBossFx(boss: Boss) {
-    boss.removeAllListeners("telegraph");
-    boss.on("telegraph", (info: { type: string; x: number; y: number; angle?: number; radius?: number }) => {
-      if (info.type === "lance") {
-        const length = this.cameras.main.height * 0.9;
-        this.fxSystem.warnSniperLine(info.x, info.y, info.x + Math.cos(info.angle ?? Math.PI / 2) * length, info.y + Math.sin(info.angle ?? Math.PI / 2) * length, 620);
-      } else if (info.type === "burst") {
-        this.fxSystem.warnRing(info.x, info.y, info.radius ?? 80, 520, 0xff7744);
-      } else if (info.type === "swarm") {
-        this.fxSystem.warnReticle(info.x, info.y, 34, 620, 0xffcc66, "LOCK");
-      } else {
-        this.fxSystem.warnReticle(info.x, info.y, info.radius ?? 24, 480, 0xff6666);
-      }
-    });
   }
 
   private createMissionVisuals() {
@@ -727,7 +572,7 @@ export class GameplayScene extends Phaser.Scene {
     this.createAmbientBackdrop(viewW, viewH);
     this.createWorldSetDressing(viewW);
 
-    // --- Mission-specific cinematic background plates (non-repeating) ---
+    // --- Mission-specific parallax background layers (primary visual) ---
     this.parallaxLayers = [];
     const mission = this.missionDirector.getCurrentMission();
     const parallaxKeys = mission?.parallaxKeys ?? [
@@ -735,39 +580,53 @@ export class GameplayScene extends Phaser.Scene {
       `bg_${this.missionId}_mid`,
       `bg_${this.missionId}_near`,
     ];
-    const plateAlphas = [0.42, 0.3, 0.22];
-    const plateRotations = [-0.04, 0.02, -0.015];
-    const plateOffsets = [
-      { x: -viewW * 0.08, y: -viewH * 0.02 },
-      { x: viewW * 0.06, y: viewH * 0.03 },
-      { x: -viewW * 0.04, y: -viewH * 0.01 },
+    // Far layer is the hero background, mid adds depth, near adds foreground detail
+    // Per-mission alpha overrides: some levels have better tiling assets than others
+    const missionAlphaOverrides: Record<string, [number, number, number]> = {
+      border_orbit:     [0.85, 0.30, 0.18],
+      glass_canyon:     [0.80, 0.30, 0.18],
+      verdant_monolith: [0.88, 0.40, 0.28],
+      nebula_graveyard: [0.80, 0.30, 0.15],
+      magma_hive:       [0.82, 0.28, 0.15],
+      citadel_run:      [0.85, 0.25, 0.18],
+    };
+    const plateAlphas = missionAlphaOverrides[this.missionId] ?? [0.82, 0.35, 0.20];
+    const plateDepths = [0.3, 0.6, 1.05];
+    const plateScrollSpeeds = [0.15, 0.35, 0.65];
+    // NORMAL blend for all layers — SCREEN causes white blowout on transparent assets
+    const plateBlendModes = [
+      Phaser.BlendModes.NORMAL,
+      Phaser.BlendModes.NORMAL,
+      Phaser.BlendModes.NORMAL,
     ];
 
     parallaxKeys.forEach((key, i) => {
       if (this.textures.exists(key)) {
         const source = this.textures.get(key).getSourceImage() as HTMLImageElement;
-        const coverScale = Math.max((viewW * 1.2) / source.width, (viewH * 1.2) / source.height);
-        const image = this.add.image(
-          viewW * 0.5 + (plateOffsets[i]?.x ?? 0),
-          viewH * 0.5 + (plateOffsets[i]?.y ?? 0),
+        const scaleX = (viewW * 1.05) / source.width;
+        const scaleY = scaleX;
+        const tileSprite = this.add.tileSprite(
+          viewW * 0.5,
+          viewH * 0.5,
+          source.width,
+          source.height * 3,
           key
         );
-        image.setScrollFactor(0);
-        image.setDepth(0.45 + i * 0.28);
-        image.setBlendMode(i === 0 ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.SCREEN);
-        image.setAlpha(plateAlphas[i] ?? 0.18);
-        image.setScale(coverScale);
-        image.setRotation(plateRotations[i] ?? 0);
+        tileSprite.setScrollFactor(0);
+        tileSprite.setDepth(plateDepths[i] ?? 0.5);
+        tileSprite.setBlendMode(plateBlendModes[i] ?? Phaser.BlendModes.NORMAL);
+        tileSprite.setAlpha(plateAlphas[i] ?? 0.4);
+        tileSprite.setScale(scaleX, scaleY);
         this.parallaxLayers.push({
-          image,
-          baseScaleX: coverScale,
-          baseScaleY: coverScale,
-          driftX: 0.7 + i * 0.25,
-          driftY: 0.6 + i * 0.18,
-          pulse: 0.7 + i * 0.22,
-          baseX: image.x,
-          baseY: image.y,
-          alpha: plateAlphas[i] ?? 0.18,
+          image: tileSprite as unknown as Phaser.GameObjects.Image,
+          baseScaleX: scaleX,
+          baseScaleY: scaleY,
+          driftX: 0.5 + i * 0.15,
+          driftY: plateScrollSpeeds[i] ?? 0.3,
+          pulse: 0.6 + i * 0.15,
+          baseX: viewW * 0.5,
+          baseY: viewH * 0.5,
+          alpha: plateAlphas[i] ?? 0.4,
         });
       }
     });
@@ -1742,232 +1601,6 @@ export class GameplayScene extends Phaser.Scene {
     return themes[this.missionId] ?? themes.border_orbit;
   }
 
-  private spawnPickup(x: number, y: number) {
-    const pool = this.pickups.get(x, y, "pickup_salvage") as Pickup;
-    if (!pool) {
-      return;
-    }
-
-    const roll = Phaser.Math.Between(1, 100);
-    const spec =
-      roll <= 35
-        ? pickupDefs.find((p) => p.id === "salvage_small")
-        : roll <= 60
-        ? pickupDefs.find((p) => p.id === "shield_cell")
-        : roll <= 80
-        ? pickupDefs.find((p) => p.id === "health_small")
-        : roll <= 90
-        ? pickupDefs.find((p) => p.id === "boost_orb")
-        : roll <= 97
-        ? pickupDefs.find((p) => p.id === "score_star")
-        : pickupDefs.find((p) => p.id === "support_charge");
-
-    if (!spec) {
-      return;
-    }
-
-    pool.initialize(spec);
-  }
-
-  private collectPickup(pickup: Pickup) {
-    this.synthAudio.play("pickup");
-    const pickupColors: Record<string, string> = {
-      hull: "#ff4444",
-      shield: "#4488ff",
-      boost: "#ffcc00",
-      support: "#44ff44",
-      salvage: "#ffd700",
-      score: "#ffffff",
-    };
-    const kind = pickup.spec.kind;
-    const value = pickup.spec.value;
-    const label = kind === "salvage" ? `+${value} SALVAGE` : kind === "score" ? `+${value} SCORE` : `+${value} ${kind.toUpperCase()}`;
-    this.fxSystem.spawnPickupText(pickup.x, pickup.y, label, pickupColors[kind] ?? "#ffffff");
-
-    switch (kind) {
-      case "hull":
-        this.player.healHull(value);
-        break;
-      case "shield":
-        this.player.boostShield(value);
-        break;
-      case "boost":
-        this.player.refillBoost(value);
-        break;
-      case "salvage":
-        this.saveService.addSalvage(value);
-        break;
-      case "support":
-        this.player.reduceSupportCooldown(value);
-        break;
-      case "score":
-        this.score += value;
-        break;
-      default:
-        break;
-    }
-  }
-
-  private spawnBoss(bossId: string, x: number, y: number) {
-    if (this.boss?.active) {
-      return;
-    }
-    const bossDef = bossDefs[bossId];
-    if (!bossDef) {
-      return;
-    }
-
-    // Boss enters from off-screen above
-    const cam = this.cameras.main;
-    const entryY = cam.scrollY - 100;
-    this.boss = new Boss(this, x, entryY);
-    this.boss.initialize(bossDef);
-    this.bindBossFx(this.boss);
-    // Invulnerable during entry
-    this.boss.setActive(false);
-
-    // Tween boss into position over 1500ms
-    this.tweens.add({
-      targets: this.boss,
-      y: y,
-      duration: 1500,
-      ease: "Power2",
-      onComplete: () => {
-        if (this.boss) {
-          this.boss.setActive(true);
-        }
-      },
-    });
-    this.boss.on("bossattack", (attack: { phase: number; angle: number }) => {
-      const bx = this.boss?.x ?? x;
-      const by = this.boss?.y ?? y;
-
-      if (attack.phase === 1) {
-        // Phase 1: Fan volley of 5 flak shots
-        const shots = 5;
-        for (let i = 0; i < shots; i++) {
-          const spread = Phaser.Math.DegToRad(-20 + (40 / Math.max(1, shots - 1)) * i);
-          this.projectileManager.fire({ id: "e_boss_flak", x: bx, y: by, angle: attack.angle + spread, source: "enemy" });
-        }
-      } else if (attack.phase === 2) {
-        // Phase 2: Alternate between homing missiles and wide spread
-        const attackType = Math.random() > 0.5 ? "homing" : "spread";
-        if (attackType === "homing") {
-          for (let i = 0; i < 3; i++) {
-            this.time.delayedCall(i * 150, () => {
-              const shot = this.projectileManager.fire({ id: "e_boss_homing", x: bx, y: by, angle: attack.angle + Phaser.Math.FloatBetween(-0.3, 0.3), source: "enemy" });
-              if (shot) shot.target = this.player;
-            });
-          }
-        } else {
-          const shots = 7;
-          for (let i = 0; i < shots; i++) {
-            const spread = Phaser.Math.DegToRad(-35 + (70 / Math.max(1, shots - 1)) * i);
-            this.projectileManager.fire({ id: "e_boss_flak", x: bx, y: by, angle: attack.angle + spread, source: "enemy" });
-          }
-          // Plus a lance down the middle
-          this.projectileManager.fire({ id: "e_boss_lance", x: bx, y: by, angle: attack.angle, source: "enemy" });
-        }
-      } else {
-        // Phase 3: Spiral pattern + rain
-        const spiralShots = 12;
-        const spiralBase = this.time.now * 0.003; // rotating base angle
-        for (let i = 0; i < spiralShots; i++) {
-          const spiralAngle = spiralBase + (Math.PI * 2 / spiralShots) * i;
-          this.projectileManager.fire({ id: "e_spiral_orb", x: bx, y: by, angle: spiralAngle, source: "enemy" });
-        }
-        // Plus 2 homing shots
-        for (let i = 0; i < 2; i++) {
-          this.time.delayedCall(i * 200, () => {
-            const shot = this.projectileManager.fire({ id: "e_boss_homing", x: bx, y: by, angle: attack.angle, source: "enemy" });
-            if (shot) shot.target = this.player;
-          });
-        }
-      }
-    });
-    this.boss.on("weakpointdestroyed", () => {
-      this.fxSystem.spawnEffect("explosion", this.boss?.x ?? x, this.boss?.y ?? y);
-      this.fxSystem.spawnWeakpointBurst(this.boss?.x ?? x, this.boss?.y ?? y);
-    });
-
-    // --- Unique boss ability handlers ---
-    this.boss.on("spawnfighters", (data: { x: number; y: number; count: number; enemyId: string }) => {
-      for (let i = 0; i < data.count; i++) {
-        const sx = data.x + Phaser.Math.FloatBetween(-60, 60);
-        const sy = data.y + Phaser.Math.FloatBetween(-20, 20);
-        const spawned = this.spawnSystem.spawnEnemy(data.enemyId, sx, sy);
-        if (spawned) {
-          spawned.setFormationIndex(i);
-          this.enemies.add(spawned);
-        }
-      }
-    });
-
-    this.boss.on("burrowcharge", (data: { x: number; y: number }) => {
-      // Fire a burst of projectiles at the charge destination
-      for (let i = 0; i < 8; i++) {
-        const angle = (Math.PI * 2 / 8) * i;
-        this.projectileManager.fire({ id: "e_boss_flak", x: data.x, y: data.y, angle, source: "enemy" });
-      }
-      this.cameras.main.shake(100, 0.004);
-    });
-
-    this.boss.on("flametrail", (data: { x: number; y: number }) => {
-      // Drop 5 flame globs in a spread
-      for (let i = 0; i < 5; i++) {
-        const angle = Math.PI / 2 + Phaser.Math.FloatBetween(-0.6, 0.6);
-        this.projectileManager.fire({ id: "e_flame_glob", x: data.x + (i - 2) * 20, y: data.y, angle, source: "enemy" });
-      }
-    });
-  }
-
-  private updateBoss(time: number) {
-    if (!this.boss || !this.boss.active) {
-      return;
-    }
-
-    // Keep boss pinned at top 18% of camera viewport
-    const cam = this.cameras.main;
-    this.boss.y = cam.scrollY + cam.height * 0.18;
-
-    const transitioned = this.boss.updatePattern(time, this.player);
-    if (transitioned) {
-      this.projectileManager.clearEnemyProjectiles();
-      this.cameras.main.shake(this.boss.phase === 2 ? 180 : 220, this.boss.phase === 2 ? 0.005 : 0.007);
-      this.fxSystem.playBossPhaseTransition(this.boss.x, this.boss.y, this.boss.phase);
-      this.fxSystem.spawnDebrisBurst(this.boss.x, this.boss.y, this.boss.phase === 2 ? 10 : 16, this.boss.phase === 2 ? 0xffcc66 : 0xff6644, true);
-      this.synthAudio.play("boss_phase");
-    }
-
-    // Render weak point indicators
-    this.fxSystem.renderBossWeakPoints(this.boss.x, this.boss.y, this.boss.weakPoints, this.boss.displayWidth);
-
-    if (this.boss.hull <= 0) {
-      this.missionDirector.markBossDefeated();
-      const bx = this.boss.x;
-      const by = this.boss.y;
-      const bw = this.boss.displayWidth;
-      const bh = this.boss.displayHeight;
-      this.fxSystem.spawnBossDeathSequence(bx, by, bw, bh);
-      this.synthAudio.play("explosion_large");
-      this.fxSystem.hitStop(120, 0.03);
-
-      // Hide boss sprite during hull breakapart phase (after 1800ms)
-      const dyingBoss = this.boss;
-      dyingBoss.setActive(false);
-      this.time.delayedCall(1800, () => {
-        dyingBoss.setVisible(false);
-      });
-      // Destroy boss after death sequence completes
-      this.time.delayedCall(this.fxSystem.bossDeathDurationMs, () => {
-        if (dyingBoss && dyingBoss.scene) {
-          dyingBoss.destroy();
-        }
-      });
-      this.boss = null;
-    }
-  }
-
   private updateDroneTurret(time: number) {
     if (!this.droneTurret || time < this.droneFireAt) {
       return;
@@ -1990,76 +1623,20 @@ export class GameplayScene extends Phaser.Scene {
     this.droneFireAt = time + 180;
   }
 
-  private applyEngineerBuff(x: number, y: number, radius: number) {
-    let buffed = 0;
-    this.enemies.children.each((entry) => {
-      const enemy = entry as EnemyShip;
-      if (!enemy.active || buffed >= 4) return;
-      if (Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= radius) {
-        buffed++;
-        enemy.speedMultiplier = 1.2;
-        enemy.fireRateMultiplier = 1.15;
-        // Visual feedback: brief green tint
-        enemy.setTint(0x88ff88);
-        this.time.delayedCall(3000, () => {
-          if (enemy.active) {
-            enemy.speedMultiplier = 1;
-            enemy.fireRateMultiplier = 1;
-            enemy.setTint(0xffffff);
-          }
-        });
-      }
-    });
-    // Enhanced visual pulse via FXSystem
-    this.fxSystem.renderEngineerPulse(x, y, radius);
-  }
-
-  spawnMine(x: number, y: number) {
-    const mine = new Mine(this, x, y);
-    mine.arm(2200);
-    this.activeMines.push(mine);
-  }
-
-  private updateMines(time: number) {
-    for (let i = this.activeMines.length - 1; i >= 0; i--) {
-      const mine = this.activeMines[i];
-      if (!mine.active) {
-        this.activeMines.splice(i, 1);
-        continue;
-      }
-      const detonated = mine.updateMine(time);
-      if (detonated) {
-        // Radial burst: 6 shards in a ring
-        const shardCount = 6;
-        for (let s = 0; s < shardCount; s++) {
-          const angle = (Math.PI * 2 / shardCount) * s;
-          this.projectileManager.fire({
-            id: "e_mine_shard",
-            x: mine.x,
-            y: mine.y,
-            angle,
-            source: "enemy",
-          });
-        }
-        this.fxSystem.spawnEffect("explosion", mine.x, mine.y);
-        this.activeMines.splice(i, 1);
-      }
-    }
-  }
-
   private getNearestEnemy(x: number, y: number): EnemyShip | null {
     let nearest: EnemyShip | null = null;
     let bestDist = Number.POSITIVE_INFINITY;
     this.enemies.children.each((entry) => {
       const enemy = entry as EnemyShip;
       if (!enemy.active) {
-        return;
+        return true;
       }
       const dist = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y);
       if (dist < bestDist) {
         bestDist = dist;
         nearest = enemy;
       }
+      return true;
     });
     return nearest;
   }
@@ -2077,81 +1654,6 @@ export class GameplayScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * Sweep-based collision detection for projectiles.
-   * At low FPS, projectiles can tunnel through enemies between physics steps.
-   * This checks the line segment from the projectile's previous position to
-   * its current position for intersections with enemy hitboxes.
-   */
-  private sweepProjectileCollisions(deltaMs: number) {
-    const dt = deltaMs / 1000;
-    const hitRadius = 40;
-
-    for (const proj of this.projectileManager.activeProjectiles) {
-      if (!proj.alive) continue;
-
-      const body = proj.sprite.body as Phaser.Physics.Arcade.Body;
-      const cx = proj.sprite.x;
-      const cy = proj.sprite.y;
-      // Previous position = current - velocity * dt
-      const px = cx - body.velocity.x * dt;
-      const py = cy - body.velocity.y * dt;
-
-      if (proj.source === "player") {
-        this.enemies.children.each((entry) => {
-          const enemy = entry as EnemyShip;
-          if (!enemy.active || !proj.alive) return;
-          if (this.lineCircleIntersect(px, py, cx, cy, enemy.x, enemy.y, hitRadius)) {
-            this.fxSystem.spawnHitSpark(enemy.x, enemy.y);
-            this.fxSystem.spawnDamageNumber(enemy.x, enemy.y, proj.damage, proj.damage >= 20);
-            const dead = this.combatSystem.damageActor(enemy, "player", proj.damage);
-            proj.pierce -= 1;
-            if (proj.pierce < 0) {
-              this.projectileManager.recycle(proj);
-            }
-            if (dead) {
-              this.spawnPickup(enemy.x, enemy.y);
-              this.fxSystem.spawnExplosionForEnemy(enemy.x, enemy.y, enemy.definition?.ai ?? "needle");
-            }
-          }
-        });
-      } else {
-        // Enemy projectile vs player
-        if (this.lineCircleIntersect(px, py, cx, cy, this.player.x, this.player.y, hitRadius * 0.6)) {
-          const hadShieldBefore = this.player.shield > 0;
-          this.combatSystem.damagePlayer(this.player, proj.damage);
-          if (hadShieldBefore && this.player.hadShieldAbsorb()) {
-            this.fxSystem.spawnShieldHitFlash(this.player.x, this.player.y);
-            this.synthAudio.play("shield_hit");
-          } else {
-            this.fxSystem.spawnHitSpark(this.player.x, this.player.y);
-            this.fxSystem.spawnArmorScrape(this.player.x, this.player.y);
-          }
-          this.fxSystem.playerDamageFlash(this.player);
-          this.fxSystem.spawnDamageNumber(this.player.x, this.player.y, proj.damage);
-          this.projectileManager.recycle(proj);
-        }
-      }
-    }
-  }
-
-  /** Check if a line segment (x1,y1)-(x2,y2) intersects a circle at (cx,cy) with radius r. */
-  private lineCircleIntersect(x1: number, y1: number, x2: number, y2: number, cx: number, cy: number, r: number): boolean {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const fx = x1 - cx;
-    const fy = y1 - cy;
-    const a = dx * dx + dy * dy;
-    const b = 2 * (fx * dx + fy * dy);
-    const c = fx * fx + fy * fy - r * r;
-    let discriminant = b * b - 4 * a * c;
-    if (discriminant < 0) return false;
-    discriminant = Math.sqrt(discriminant);
-    const t1 = (-b - discriminant) / (2 * a);
-    const t2 = (-b + discriminant) / (2 * a);
-    return (t1 >= 0 && t1 <= 1) || (t2 >= 0 && t2 <= 1) || (t1 < 0 && t2 > 1);
-  }
-
   private finishMission() {
     const mission = this.missionDirector.getCurrentMission();
     if (!mission) {
@@ -2162,7 +1664,8 @@ export class GameplayScene extends Phaser.Scene {
     const stats = this.combatSystem.getStats();
     const optionalCompleted = this.missionDirector.getObjectives().filter((obj) => obj.optional).every((obj) => obj.completed);
     const rank = stats.rank;
-    const salvageEarned = mission.clearReward + (optionalCompleted ? mission.optionalReward : 0) + RANK_BONUS_SALVAGE[rank];
+    const baseSalvage = mission.clearReward + (optionalCompleted ? mission.optionalReward : 0) + RANK_BONUS_SALVAGE[rank];
+    const salvageEarned = Math.floor(baseSalvage * this.combatSystem.difficultyMult.salvageReward);
     const shotsFired = stats.shotCount;
     const accuracy = shotsFired > 0 ? (stats.hitCount / shotsFired) * 100 : 0;
 
@@ -2181,6 +1684,32 @@ export class GameplayScene extends Phaser.Scene {
 
     this.saveService.addSalvage(salvageEarned);
     this.saveService.recordMissionClear(mission.id, result.score, result.rank);
+
+    // Award XP and track career stats
+    const xpEarned = Math.floor(stats.score * 0.1 + stats.kills * 5);
+    this.saveService.update((s) => ({
+      ...s,
+      campaign: {
+        ...s.campaign,
+        xp: (s.campaign.xp ?? 0) + xpEarned,
+        totalKills: (s.campaign.totalKills ?? 0) + stats.kills,
+        totalMissionsCleared: (s.campaign.totalMissionsCleared ?? 0) + 1,
+      },
+    }));
+
+    // Award bonus crystals for high ranks
+    if (rank === "S") {
+      this.saveService.update((s) => ({
+        ...s,
+        campaign: { ...s.campaign, crystals: (s.campaign.crystals ?? 0) + 10 },
+      }));
+    } else if (rank === "A") {
+      this.saveService.update((s) => ({
+        ...s,
+        campaign: { ...s.campaign, crystals: (s.campaign.crystals ?? 0) + 5 },
+      }));
+    }
+
     GameSession.lastResult = result;
 
     this.synthAudio.stopMusic();

@@ -24,6 +24,8 @@ export interface HudSnapshot {
   bossHpRatio?: number;
   bossPhase?: number;
   salvage: number;
+  weaponName?: string;
+  weaponLevel?: number;
 }
 
 export class HudSceneGraph {
@@ -44,6 +46,7 @@ export class HudSceneGraph {
   private bossLabel: Phaser.GameObjects.Text;
   private salvageText: Phaser.GameObjects.Text;
   private warningText: Phaser.GameObjects.Text;
+  private weaponText: Phaser.GameObjects.Text;
   private uiScale = 1;
   private saveService = new SaveService();
   private barWidth = 180;
@@ -75,6 +78,7 @@ export class HudSceneGraph {
     this.bossBarFill = scene.add.rectangle(0, 0, 394, 10, UI_COLORS.BOSS_ORANGE, 1).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.HUD_OVERLAY).setVisible(false);
     this.bossLabel = scene.add.text(0, 0, "BOSS", { fontSize: FONT_SIZES.XS, color: UI_COLORS.RED, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.HUD).setVisible(false);
     this.warningText = scene.add.text(0, 0, "", { fontSize: FONT_SIZES.SM_PLUS, color: UI_COLORS.YELLOW_BRIGHT, fontStyle: "bold", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.WARNING);
+    this.weaponText = scene.add.text(0, 0, "", { fontSize: FONT_SIZES.XS, color: "#ff88cc", fontStyle: "bold", stroke: "#000000", strokeThickness: 2 }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.HUD);
 
     attachResize(scene, () => this.layout());
     this.layout();
@@ -114,8 +118,12 @@ export class HudSceneGraph {
     this.bossLabel.setPosition(bc.x, bc.y - 16);
     this.warningText.setPosition(bc.x, Math.max(80, this.scene.scale.height * 0.18));
 
+    // Weapon label below the player (bottom center)
+    const weaponPos = anchorBottomCenter(this.scene, -46, Math.round(12 * this.uiScale));
+    this.weaponText.setPosition(weaponPos.x, weaponPos.y);
+
     const textScale = this.uiScale * 0.85;
-    [this.scoreText, this.comboText, this.salvageText, this.supportText, this.objectiveText, this.chargeLabel, this.warningText].forEach((text) => {
+    [this.scoreText, this.comboText, this.salvageText, this.supportText, this.objectiveText, this.chargeLabel, this.warningText, this.weaponText].forEach((text) => {
       text.setScale(textScale);
     });
     this.supportIcon.setScale(this.uiScale);
@@ -126,10 +134,18 @@ export class HudSceneGraph {
     this.shieldBar.update(snapshot.shield, snapshot.maxShield);
     this.boostBar.update(snapshot.boost, snapshot.maxBoost);
 
-    this.scoreText.setText(`${Math.floor(snapshot.score)}`);
+    this.scoreText.setText(`${Math.floor(snapshot.score).toLocaleString()}`);
     const tier = snapshot.comboKills >= 20 ? 4 : snapshot.comboKills >= 12 ? 3 : snapshot.comboKills >= 5 ? 2 : 1;
     this.comboText.setText(`x${tier}`);
-    this.comboText.setColor(tier > 1 ? UI_COLORS.GOLD : UI_COLORS.GREY);
+    if (tier >= 3) {
+      // Pulse effect for high combo tiers
+      const pulse = 0.7 + 0.3 * Math.sin(this.scene.time.now * 0.008);
+      this.comboText.setColor(tier >= 4 ? "#ff4444" : UI_COLORS.GOLD);
+      this.comboText.setAlpha(pulse);
+    } else {
+      this.comboText.setColor(tier > 1 ? UI_COLORS.GOLD : UI_COLORS.GREY);
+      this.comboText.setAlpha(1);
+    }
     this.salvageText.setText(`Salvage $${snapshot.salvage}`);
 
     const cd = Math.ceil(snapshot.supportCooldownRemainingMs / 1000);
@@ -155,6 +171,8 @@ export class HudSceneGraph {
       this.chargeBar.width = Math.max(1, (this.barWidth - 38) * chargePct);
     }
 
+    const formatTitle = (name: string) =>
+      name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     const objectives = snapshot.objectives
       .filter((obj) => !obj.completed)
       .map((obj) => {
@@ -162,7 +180,7 @@ export class HudSceneGraph {
         return `- ${obj.name}${progress}`;
       })
       .join("\n");
-    this.objectiveText.setText(objectives ? `${snapshot.missionTitle}\n${objectives}` : "");
+    this.objectiveText.setText(objectives ? `${formatTitle(snapshot.missionTitle)}\n${objectives}` : "");
     this.objectivePanel.setVisible(Boolean(objectives));
     this.objectiveText.setVisible(Boolean(objectives));
 
@@ -187,5 +205,19 @@ export class HudSceneGraph {
         : "";
     this.warningText.setText(warning);
     this.warningText.setVisible(Boolean(warning));
+
+    // Weapon indicator — shift up when boss bar is visible to avoid overlap
+    const weaponYOffset = showBoss ? -66 : -46;
+    const weaponOffset = anchorBottomCenter(this.scene, weaponYOffset, Math.round(12 * this.uiScale));
+    this.weaponText.setPosition(weaponOffset.x, weaponOffset.y);
+    if (snapshot.weaponName) {
+      const lvl = snapshot.weaponLevel ?? 1;
+      const stars = "\u2605".repeat(lvl);
+      this.weaponText.setText(`${snapshot.weaponName} ${stars}`);
+      this.weaponText.setColor(lvl >= 4 ? "#ffdd44" : lvl >= 3 ? "#88ffcc" : "#ff88cc");
+      this.weaponText.setVisible(true);
+    } else {
+      this.weaponText.setVisible(false);
+    }
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import { DEPTH, FONT_SIZES, SPRITE_REF_WIDTH, UI_COLORS } from "../config/constants";
+import { DEPTH, FONT_SIZES, UI_COLORS } from "../config/constants";
+import { gameplaySpriteScale } from "../config/spriteScale";
 import { buildGraphicsOptions } from "./GraphicsService";
 import { SaveService } from "./SaveService";
 
@@ -111,7 +112,7 @@ export class FXSystem {
       oldest?.destroy();
     }
 
-    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(this.scene.scale.width);
     const animKey = key.includes("explosion") ? "anim_explosion" : key.includes("emp") ? "anim_explosion" : "anim_hit_spark";
     const sprite = this.scene.add.sprite(x, y, key.includes("explosion") ? "fx_explosion" : "fx_hit_spark");
     sprite.setDepth(DEPTH.EXPLOSION).setBlendMode(Phaser.BlendModes.ADD);
@@ -158,7 +159,7 @@ export class FXSystem {
   spawnMuzzleFlash(x: number, y: number) {
     if (this.qualityTier === "low") return;
 
-    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(this.scene.scale.width);
     const gfx = this.scene.add.graphics();
     gfx.setDepth(DEPTH.MUZZLE_FLASH).setBlendMode(Phaser.BlendModes.ADD);
 
@@ -436,7 +437,7 @@ export class FXSystem {
     // Scale the explosion sprite
     const lastEffect = this.activeEffects[this.activeEffects.length - 1];
     if (lastEffect) {
-      const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+      const spriteScale = gameplaySpriteScale(this.scene.scale.width);
       lastEffect.setScale(scale * spriteScale);
     }
 
@@ -585,7 +586,7 @@ export class FXSystem {
   spawnBossDeathSequence(x: number, y: number, width: number, height: number) {
     const halfW = width * 0.45;
     const halfH = height * 0.45;
-    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(this.scene.scale.width);
     const cam = this.scene.cameras.main;
 
     // Phase 1: Internal explosions (0–1800ms) — 12 staggered blasts, accelerating
@@ -811,6 +812,103 @@ export class FXSystem {
     const pulse = 0.5 + 0.5 * Math.sin(this.scene.time.now * 0.005);
     this.glowGraphics.fillStyle(0x5fb8ff, 0.06 + pulse * 0.06);
     this.glowGraphics.fillCircle(x, y, 22 + pulse * 6);
+  }
+
+  /**
+   * Renders a persistent shield bubble around the player that visually represents
+   * current shield strength. The bubble shrinks, fades, and loses arc segments
+   * as the shield depletes.
+   */
+  renderShieldBubble(x: number, y: number, shield: number, maxShield: number) {
+    if (maxShield <= 0 || shield <= 0) return;
+
+    const ratio = shield / maxShield;
+    const now = this.scene.time.now;
+
+    // Shield bubble radius — noticeably larger than the ship sprite (~48px at scale)
+    // Full → 52px, depleted → 32px
+    const baseRadius = 32 + ratio * 20;
+    // Gentle breathing pulse
+    const breathe = 1 + 0.04 * Math.sin(now * 0.003);
+    const radius = baseRadius * breathe;
+
+    // Base alpha — clearly visible at full shield (full → 0.38, critical → 0.12)
+    const baseAlpha = 0.12 + ratio * 0.26;
+
+    // Color shifts from bright cyan to dim blue as shield depletes
+    const highColor = 0x5fb8ff;   // healthy cyan
+    const lowColor = 0x3366aa;    // depleted blue
+    const color = ratio > 0.5 ? highColor : lowColor;
+
+    if (this.qualityTier === "low") {
+      // Low quality: simple ring + faint fill
+      this.glowGraphics.fillStyle(color, baseAlpha * 0.15);
+      this.glowGraphics.fillCircle(x, y, radius * 0.8);
+      this.glowGraphics.lineStyle(2, color, baseAlpha * 0.9);
+      this.glowGraphics.strokeCircle(x, y, radius);
+      return;
+    }
+
+    // === Inner soft glow fill — larger and brighter ===
+    this.glowGraphics.fillStyle(color, baseAlpha * 0.2);
+    this.glowGraphics.fillCircle(x, y, radius * 0.85);
+    // Brighter core
+    this.glowGraphics.fillStyle(0xaaddff, baseAlpha * 0.08);
+    this.glowGraphics.fillCircle(x, y, radius * 0.5);
+
+    // === Segmented arc ring — segments disappear as shield depletes ===
+    const totalSegments = 8;
+    const visibleSegments = Math.max(1, Math.ceil(totalSegments * ratio));
+    const segmentArc = (Math.PI * 2) / totalSegments;
+    const gapArc = segmentArc * 0.12; // narrower gaps = more visible arcs
+    const rotationOffset = now * 0.0008; // slow rotation
+
+    for (let i = 0; i < visibleSegments; i++) {
+      const startAngle = rotationOffset + i * segmentArc + gapArc * 0.5;
+      const endAngle = startAngle + segmentArc - gapArc;
+
+      // Segments near the depletion boundary flicker
+      const isEdgeSegment = i === visibleSegments - 1 && ratio < 0.9;
+      const flickerAlpha = isEdgeSegment
+        ? baseAlpha * (0.4 + 0.6 * Math.abs(Math.sin(now * 0.012 + i)))
+        : baseAlpha;
+
+      // Draw arc segment — thicker lines for visibility
+      this.glowGraphics.lineStyle(
+        ratio > 0.5 ? 2.5 : 2,
+        color,
+        flickerAlpha
+      );
+      this.glowGraphics.beginPath();
+      this.glowGraphics.arc(x, y, radius, startAngle, endAngle, false);
+      this.glowGraphics.strokePath();
+    }
+
+    // === Outer halo — visible on medium+ quality ===
+    if (ratio > 0.3) {
+      const haloPulse = 0.5 + 0.5 * Math.sin(now * 0.004 + 1.5);
+      this.glowGraphics.lineStyle(1.5, highColor, baseAlpha * 0.35 * haloPulse);
+      this.glowGraphics.strokeCircle(x, y, radius + 5);
+    }
+
+    // === Critical shield warning — flashing red-tinged inner ring ===
+    if (ratio <= 0.25) {
+      const critFlash = 0.5 + 0.5 * Math.sin(now * 0.015);
+      this.glowGraphics.lineStyle(2, 0xff6666, 0.18 * critFlash);
+      this.glowGraphics.strokeCircle(x, y, radius - 3);
+    }
+
+    // === Highlight sparkle nodes at segment junctions (high quality) ===
+    if (this.qualityTier === "high" && ratio > 0.2) {
+      for (let i = 0; i < visibleSegments; i++) {
+        const sparkAngle = rotationOffset + i * segmentArc;
+        const sx = x + Math.cos(sparkAngle) * radius;
+        const sy = y + Math.sin(sparkAngle) * radius;
+        const sparkAlpha = baseAlpha * 0.7 * (0.5 + 0.5 * Math.sin(now * 0.006 + i * 2));
+        this.glowGraphics.fillStyle(0xffffff, sparkAlpha);
+        this.glowGraphics.fillCircle(sx, sy, 2);
+      }
+    }
   }
 
   renderBossWeakPoints(bossX: number, bossY: number, weakPoints: { id: string; hp: number }[], bossWidth: number) {

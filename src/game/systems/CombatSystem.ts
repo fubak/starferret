@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { COMBO_THRESHOLDS, COMBO_WINDOW_MS, LOW_HEALTH_THRESHOLD, RANK_THRESHOLDS } from "../config/constants";
+import { COMBO_THRESHOLDS, COMBO_WINDOW_MS, DifficultyMultipliers, LOW_HEALTH_THRESHOLD, RANK_THRESHOLDS } from "../config/constants";
 import { PlayerShip, SupportMode } from "../entities/player/PlayerShip";
 import { ProjectileManager } from "./ProjectileManager";
 import { EnemyShip } from "../entities/enemies/EnemyShip";
@@ -7,6 +7,7 @@ import { Boss } from "../entities/enemies/Boss";
 import { DamageSource, ProjectileDefinition } from "../utils/types";
 import { SaveService } from "./SaveService";
 import { UpgradeMods, UpgradeService } from "./UpgradeService";
+import { WeaponSystem } from "./WeaponSystem";
 
 export const projectileDefinitions: Record<string, ProjectileDefinition> = {
   p_blast: { id: "p_blast", friendly: true, speed: 420, lifetimeMs: 1100, hitbox: { w: 4, h: 4 }, damage: 8, splashRadius: 0, pierce: 0, homing: false },
@@ -16,6 +17,9 @@ export const projectileDefinitions: Record<string, ProjectileDefinition> = {
   p_charge_3: { id: "p_charge_3", friendly: true, speed: 300, lifetimeMs: 1500, hitbox: { w: 18, h: 18 }, damage: 70, splashRadius: 24, pierce: 5, homing: false },
   p_missile: { id: "p_missile", friendly: true, speed: 120, lifetimeMs: 2200, hitbox: { w: 8, h: 8 }, damage: 28, splashRadius: 12, pierce: 0, homing: true, maxSpeed: 250, turnRateDeg: 220, armingMs: 120 },
   p_drone_bolt: { id: "p_drone_bolt", friendly: true, speed: 360, lifetimeMs: 1000, hitbox: { w: 4, h: 4 }, damage: 5, splashRadius: 0, pierce: 0, homing: false },
+  p_plasma: { id: "p_plasma", friendly: true, speed: 340, lifetimeMs: 1200, hitbox: { w: 8, h: 6 }, damage: 11, splashRadius: 0, pierce: 1, homing: false },
+  p_arc: { id: "p_arc", friendly: true, speed: 400, lifetimeMs: 900, hitbox: { w: 5, h: 5 }, damage: 9, splashRadius: 8, pierce: 0, homing: false },
+  p_nova: { id: "p_nova", friendly: true, speed: 260, lifetimeMs: 1600, hitbox: { w: 10, h: 10 }, damage: 18, splashRadius: 16, pierce: 0, homing: false },
   e_laser_red: { id: "e_laser_red", friendly: false, speed: 35, lifetimeMs: 5000, hitbox: { w: 4, h: 4 }, damage: 9, splashRadius: 0, pierce: 0, homing: false },
   e_burst_red: { id: "e_burst_red", friendly: false, speed: 40, lifetimeMs: 4500, hitbox: { w: 4, h: 4 }, damage: 7, splashRadius: 0, pierce: 0, homing: false },
   e_bomb_orb: { id: "e_bomb_orb", friendly: false, speed: 25, lifetimeMs: 5000, hitbox: { w: 8, h: 8 }, damage: 18, splashRadius: 10, pierce: 0, homing: false },
@@ -39,6 +43,7 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
   private maxCombo = 0;
   private hitCount = 0;
 
+  weaponSystem: WeaponSystem;
   primaryIntervalMs = 120;
   upgradeMods: UpgradeMods = {
     primaryIntervalMs: 120,
@@ -46,14 +51,24 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
     chargePierceBonus: 0,
     missileCountBonus: 0,
     emergencyDropEnabled: 0,
+    damageMultiplier: 1.0,
+    salvageMultiplier: 1.0,
+    lifestealPercent: 0,
+    dodgeInvulnMs: 180,
+    armorBonus: 0,
+    speedMultiplier: 1.0,
   };
+  difficultyMult: DifficultyMultipliers;
 
   constructor(private scene: Phaser.Scene, public projectileManager: ProjectileManager) {
     super();
-    const save = new SaveService().load();
+    const saveService = new SaveService();
+    const save = saveService.load();
     const { mods } = UpgradeService.getModifiedDefaults(save.campaign.purchasedUpgrades);
     this.upgradeMods = mods;
     this.primaryIntervalMs = mods.primaryIntervalMs;
+    this.difficultyMult = saveService.getDifficultyMultipliers();
+    this.weaponSystem = new WeaponSystem(scene, projectileManager);
   }
 
   update(deltaMs: number) {
@@ -65,25 +80,12 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
   }
 
   firePlayerBlaster(player: PlayerShip) {
-    const hasRapidFire = this.upgradeMods.primaryIntervalMs < 120;
-
-    if (hasRapidFire) {
-      // Rapid Fire upgrade: dual-shot with slight spread + tint
-      const spreadL = -Math.PI / 2 - 0.06;
-      const spreadR = -Math.PI / 2 + 0.06;
-      const shotL = this.projectileManager.fire({ id: "p_blast", x: player.x - 6, y: player.y - 4, angle: spreadL, source: "player" });
-      const shotR = this.projectileManager.fire({ id: "p_blast", x: player.x + 6, y: player.y - 4, angle: spreadR, source: "player" });
-      // Tint upgraded shots cyan-white
-      if (shotL) shotL.sprite.setTint(0x88ffff);
-      if (shotR) shotR.sprite.setTint(0x88ffff);
-      this.shotCount += 2;
-    } else {
-      // Base: single shot
-      const angle = -Math.PI / 2 + Phaser.Math.FloatBetween(-0.04, 0.04);
-      this.projectileManager.fire({ id: "p_blast", x: player.x, y: player.y - 4, angle, source: "player" });
-      this.shotCount += 1;
+    const time = this.scene.time.now;
+    const fired = this.weaponSystem.fire(player, time);
+    if (fired) {
+      this.shotCount = this.weaponSystem.shotCount;
+      this.emit("fire", this.shotCount);
     }
-    this.emit("fire", this.shotCount);
   }
 
   releaseChargeShot(player: PlayerShip, chargeMs: number) {
@@ -146,7 +148,8 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
   }
 
   damageActor(target: EnemyShip | Boss, source: DamageSource, amount: number): boolean {
-    const died = target.applyDamage(amount);
+    const scaledAmount = source === "player" ? Math.max(1, Math.floor(amount * this.difficultyMult.playerDamage)) : amount;
+    const died = target.applyDamage(scaledAmount);
     if (source === "player") {
       this.hitCount += 1;
     }
@@ -173,8 +176,9 @@ export class CombatSystem extends Phaser.Events.EventEmitter {
   private emergencyDropFired = false;
 
   damagePlayer(player: PlayerShip, amount: number) {
-    const dead = player.applyDamage(amount);
-    this.damageTaken += amount;
+    const scaledAmount = Math.max(1, Math.floor(amount * this.difficultyMult.enemyDamage));
+    const dead = player.applyDamage(scaledAmount);
+    this.damageTaken += scaledAmount;
     this.scene.cameras.main.shake(80, 0.002);
     this.emit("playerdamaged", { amount, dead });
 

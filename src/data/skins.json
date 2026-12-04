@@ -1,0 +1,58 @@
+{
+  "skins": [
+    {
+      "id": "viper_crimson",
+      "displayName": "Crimson Viper",
+      "shipId": "viper",
+      "textureKey": "skin_viper_crimson",
+      "trailColor": 16711680,
+      "cost": 100,
+      "currency": "crystals"
+    },
+    {
+      "id": "viper_phantom",
+      "displayName": "Phantom Viper",
+      "shipId": "viper",
+      "textureKey": "skin_viper_phantom",
+      "trailColor": 9109759,
+      "cost": 25,
+      "currency": "dark_matter"
+    },
+    {
+      "id": "hawk_gold",
+      "displayName": "Golden Hawk",
+      "shipId": "hawk",
+      "textureKey": "skin_hawk_gold",
+      "trailColor": 16766720,
+      "cost": 100,
+      "currency": "crystals"
+    },
+    {
+      "id": "hawk_neon",
+      "displayName": "Neon Hawk",
+      "shipId": "hawk",
+      "textureKey": "skin_hawk_neon",
+      "trailColor": 65280,
+      "cost": 25,
+      "currency": "dark_matter"
+    },
+    {
+      "id": "sentinel_arctic",
+      "displayName": "Arctic Sentinel",
+      "shipId": "sentinel",
+      "textureKey": "skin_sentinel_arctic",
+      "trailColor": 6737151,
+      "cost": 100,
+      "currency": "crystals"
+    },
+    {
+      "id": "sentinel_volcanic",
+      "displayName": "Volcanic Sentinel",
+      "shipId": "sentinel",
+      "textureKey": "skin_sentinel_volcanic",
+      "trailColor": 16744448,
+      "cost": 25,
+      "currency": "dark_matter"
+    }
+  ]
+}

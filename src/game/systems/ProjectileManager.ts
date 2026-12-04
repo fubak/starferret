@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { AssetKeys } from "../config/assetKeys";
-import { SPRITE_REF_WIDTH, SPEED_REF_WIDTH } from "../config/constants";
+import { SPEED_REF_WIDTH } from "../config/constants";
+import { gameplaySpriteScale } from "../config/spriteScale";
 import { ProjectileDefinition } from "../utils/types";
 
 export interface FireRequest {
@@ -31,6 +32,7 @@ export interface ActiveProjectile {
   target?: Phaser.GameObjects.Components.Transform;
   alive: boolean;
   color?: number;
+  rotOffset: number;
 }
 
 export class ProjectileManager {
@@ -63,6 +65,9 @@ export class ProjectileManager {
         p_charge_3: AssetKeys.Projectiles.PlayerCharge,
         p_missile: AssetKeys.Projectiles.PlayerMissile,
         p_drone_bolt: AssetKeys.Projectiles.DroneBolt,
+        p_plasma: AssetKeys.Projectiles.PlayerCharge,
+        p_arc: AssetKeys.Projectiles.PlayerBlast,
+        p_nova: AssetKeys.Projectiles.PlayerCharge,
         e_laser_red: AssetKeys.Projectiles.EnemyLaser,
         e_burst_red: AssetKeys.Projectiles.EnemyLaser,
         e_bomb_orb: AssetKeys.Projectiles.EnemyBomb,
@@ -87,6 +92,9 @@ export class ProjectileManager {
       p_charge_3: { tint: 0xffef9f, scale: 1.6 },
       p_missile: { tint: 0xffb866, scale: 1.15 },
       p_drone_bolt: { tint: 0x8cffd9, scale: 0.8 },
+      p_plasma: { tint: 0xbb66ff, scale: 1.2, alpha: 0.95 },
+      p_arc: { tint: 0x44ffcc, scale: 0.95 },
+      p_nova: { tint: 0xff8844, scale: 1.4 },
       e_laser_red: { tint: 0xff6666, scale: 0.85 },
       e_burst_red: { tint: 0xff8855, scale: 0.9 },
       e_bomb_orb: { tint: 0xff8844, scale: 1.2 },
@@ -104,17 +112,41 @@ export class ProjectileManager {
       return null;
     }
 
-    const spriteScale = Math.max(0.5, this.scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(this.scene.scale.width);
     const speedScale = Math.max(1, this.scene.scale.width / SPEED_REF_WIDTH);
 
     sprite.setActive(true).setVisible(true);
+    sprite.setTexture(texture);
     sprite.setPosition(config.x, config.y);
-    // Elongated projectile sprites (taller than wide) face UP at rotation=0,
-    // so need +PI/2. Round/square sprites are rotationally symmetric — just
-    // use the raw angle so they don't look tilted.
-    const frame = sprite.frame;
-    const isElongated = frame.height > frame.width * 1.2;
-    sprite.setRotation(config.angle + (isElongated ? Math.PI / 2 : 0));
+    // Per-projectile rotation offset = -(nativeAngle) where nativeAngle uses atan2 convention.
+    // Sprite faces UP at rotation=0 → nativeAngle = -PI/2, offset = +PI/2.
+    // Sprite faces LEFT at rotation=0 → nativeAngle = PI, offset = -PI (≡ PI).
+    // Symmetric sprites → offset = 0.
+    const rotOffsetMap: Record<string, number> = {
+      p_blast: 0,                       // sprite faces RIGHT (tip on right, trail on left)
+      p_charge_0: 0,                    // symmetric orb
+      p_charge_1: 0,                    // symmetric orb
+      p_charge_2: 0,                    // symmetric orb
+      p_charge_3: 0,                    // symmetric orb
+      p_missile: Math.PI / 2,           // sprite faces UP (rocket with flame at bottom)
+      p_drone_bolt: 0,                  // sprite faces RIGHT (energy extends right)
+      p_plasma: 0,                      // uses player_blast texture (faces RIGHT)
+      p_arc: 0,                         // uses player_blast texture (faces RIGHT)
+      p_nova: 0,                        // uses player_charge texture (symmetric orb)
+      e_laser_red: Math.PI / 2,         // sprite faces UP (bulb at top, tail at bottom)
+      e_burst_red: Math.PI / 2,         // uses enemy_laser texture (faces UP)
+      e_bomb_orb: 0,                    // symmetric orb
+      e_turret_plasma: 0,               // roughly symmetric burst
+      e_boss_flak: 0,                   // symmetric star shape
+      e_sniper_beam: Math.PI / 2,       // sprite faces UP (vertical line)
+      e_mine_shard: 0,                  // symmetric explosion shape
+      e_boss_lance: Math.PI / 2,        // sprite faces UP (flame blade)
+      e_flame_glob: 0,                  // symmetric blob
+      e_boss_homing: 0,                 // uses enemy_plasma texture (symmetric)
+      e_spiral_orb: 0,                  // symmetric swirl
+    };
+    const rotOffset = rotOffsetMap[config.id] ?? (sprite.frame.height > sprite.frame.width * 1.2 ? Math.PI / 2 : 0);
+    sprite.setRotation(config.angle + rotOffset);
     const visual = visualMap[config.id] ?? {};
     sprite.setScale(spriteScale * (visual.scale ?? 1));
     sprite.setDepth(50);
@@ -144,6 +176,7 @@ export class ProjectileManager {
       armingUntil: this.scene.time.now + (def.armingMs ?? 0),
       target: config.target,
       alive: true,
+      rotOffset,
       color: visual.tint,
     };
 
@@ -165,16 +198,13 @@ export class ProjectileManager {
         const dx = shot.target.x - shot.sprite.x;
         const dy = shot.target.y - shot.sprite.y;
         const targetAngle = Math.atan2(dy, dx);
-        const frame = shot.sprite.frame;
-        const isElongated = frame.height > frame.width * 1.2;
-        const rotOffset = isElongated ? Math.PI / 2 : 0;
-        const velocityAngle = shot.sprite.rotation - rotOffset;
+        const velocityAngle = shot.sprite.rotation - shot.rotOffset;
         const angleDelta = Phaser.Math.Angle.Wrap(targetAngle - velocityAngle);
         const maxTurn = Phaser.Math.DegToRad(shot.turnRateDeg) * dt;
         shot.sprite.rotation += Phaser.Math.Clamp(angleDelta, -maxTurn, maxTurn);
         shot.speed = Phaser.Math.Linear(shot.speed, shot.maxSpeed, 0.06);
         const body = shot.sprite.body as Phaser.Physics.Arcade.Body;
-        const vel = this.scene.physics.velocityFromRotation(shot.sprite.rotation - rotOffset, shot.speed);
+        const vel = this.scene.physics.velocityFromRotation(shot.sprite.rotation - shot.rotOffset, shot.speed);
         body.setVelocity(vel.x, vel.y);
       }
 

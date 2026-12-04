@@ -14,5 +14,59 @@
     { "id": "missile_swarm", "kind": "support", "cooldownMs": 14000, "projectileId": "p_missile" },
     { "id": "emp_pulse", "kind": "support", "cooldownMs": 18000 },
     { "id": "drone_turret", "kind": "support", "cooldownMs": 16000, "projectileId": "p_drone_bolt" }
+  ],
+  "playerWeapons": [
+    {
+      "id": "pulse_blaster",
+      "displayName": "Pulse Blaster",
+      "description": "Standard rapid-fire energy blaster",
+      "projectileId": "p_blast",
+      "tint": "0x7fe0ff",
+      "levels": [
+        { "level": 1, "shots": 1, "spread": 0, "intervalMs": 120, "damageBonus": 0 },
+        { "level": 2, "shots": 2, "spread": 0.08, "intervalMs": 110, "damageBonus": 2 },
+        { "level": 3, "shots": 3, "spread": 0.12, "intervalMs": 100, "damageBonus": 4 },
+        { "level": 4, "shots": 5, "spread": 0.18, "intervalMs": 90, "damageBonus": 6 }
+      ]
+    },
+    {
+      "id": "plasma_wave",
+      "displayName": "Plasma Wave",
+      "description": "Wide plasma bolts that pierce through enemies",
+      "projectileId": "p_plasma",
+      "tint": "0xbb66ff",
+      "levels": [
+        { "level": 1, "shots": 1, "spread": 0, "intervalMs": 200, "damageBonus": 0, "pierce": 1 },
+        { "level": 2, "shots": 2, "spread": 0.15, "intervalMs": 180, "damageBonus": 3, "pierce": 1 },
+        { "level": 3, "shots": 3, "spread": 0.20, "intervalMs": 160, "damageBonus": 5, "pierce": 2 },
+        { "level": 4, "shots": 4, "spread": 0.22, "intervalMs": 140, "damageBonus": 8, "pierce": 3 }
+      ]
+    },
+    {
+      "id": "arc_laser",
+      "displayName": "Arc Laser",
+      "description": "Focused beam that chains between targets",
+      "projectileId": "p_arc",
+      "tint": "0x44ffcc",
+      "levels": [
+        { "level": 1, "shots": 1, "spread": 0, "intervalMs": 160, "damageBonus": 0, "splash": 8 },
+        { "level": 2, "shots": 2, "spread": 0.05, "intervalMs": 145, "damageBonus": 2, "splash": 12 },
+        { "level": 3, "shots": 3, "spread": 0.08, "intervalMs": 130, "damageBonus": 5, "splash": 18 },
+        { "level": 4, "shots": 4, "spread": 0.10, "intervalMs": 115, "damageBonus": 8, "splash": 24 }
+      ]
+    },
+    {
+      "id": "nova_cannon",
+      "displayName": "Nova Cannon",
+      "description": "Slow but devastating explosive rounds",
+      "projectileId": "p_nova",
+      "tint": "0xff8844",
+      "levels": [
+        { "level": 1, "shots": 1, "spread": 0, "intervalMs": 350, "damageBonus": 0, "splash": 16 },
+        { "level": 2, "shots": 1, "spread": 0, "intervalMs": 300, "damageBonus": 6, "splash": 22 },
+        { "level": 3, "shots": 2, "spread": 0.10, "intervalMs": 270, "damageBonus": 10, "splash": 28 },
+        { "level": 4, "shots": 3, "spread": 0.12, "intervalMs": 240, "damageBonus": 14, "splash": 34 }
+      ]
+    }
   ]
 }

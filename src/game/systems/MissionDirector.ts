@@ -46,8 +46,27 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
   private dialogueQueue: { time: number; line: DialogueLine }[] = [];
   private nextDialogueIndex = 0;
 
+  /** Tracks whether a wave is currently active (enemies still alive). */
+  private waveActive = false;
+  /** Queue of time-based wave IDs whose trigger time has passed but are waiting for the current wave to clear. */
+  private pendingTimeWaves: string[] = [];
+
   constructor(private scene: Phaser.Scene) {
     super();
+  }
+
+  /**
+   * Call this from GameplayScene when all enemies from the current wave are dead.
+   * Releases the next pending time-based wave if one is queued.
+   */
+  notifyWaveCleared() {
+    this.waveActive = false;
+    if (this.pendingTimeWaves.length > 0) {
+      const nextWaveId = this.pendingTimeWaves.shift()!;
+      this.waveActive = true;
+      this.spawnedWaveIds.add(nextWaveId);
+      this.emit("wavespawn", nextWaveId);
+    }
   }
 
   loadMission(id: string) {
@@ -103,18 +122,27 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
     }
 
     for (const wave of mission.waves) {
-      if (this.spawnedWaveIds.has(wave.id)) {
+      if (this.spawnedWaveIds.has(wave.id) || this.pendingTimeWaves.includes(wave.id)) {
         continue;
       }
 
       if (wave.trigger === "time" && now - this.startedAt >= (wave.timeMs ?? 0)) {
-        this.spawnedWaveIds.add(wave.id);
-        this.emit("wavespawn", wave.id);
+        // Sequential wave gating: only one wave at a time.
+        // If no wave is active, spawn immediately; otherwise queue it.
+        if (!this.waveActive) {
+          this.waveActive = true;
+          this.spawnedWaveIds.add(wave.id);
+          this.emit("wavespawn", wave.id);
+        } else {
+          this.pendingTimeWaves.push(wave.id);
+        }
       }
 
+      // Objective-triggered waves spawn immediately (they're event-driven)
       if (wave.trigger === "objective" && wave.objectiveId) {
         const objective = this.objectives.find((candidate) => candidate.id === wave.objectiveId);
         if (objective?.completed) {
+          this.waveActive = true;
           this.spawnedWaveIds.add(wave.id);
           this.emit("wavespawn", wave.id);
         }
@@ -198,22 +226,24 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
   }
 
   private describeObjective(obj: ObjectiveDefinition) {
+    /** Convert snake_case IDs to readable Title Case. */
+    const fmt = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     switch (obj.type) {
       case "kill_group":
-        return `Eliminate ${obj.count ?? "enemies"} ${obj.target ?? "targets"}`;
+        return `Eliminate ${obj.count ?? ""} ${fmt(obj.target ?? "targets")}`;
       case "survive":
       case "timer":
         return `Survive ${Math.round((obj.durationMs ?? 0) / 1000)}s`;
       case "destroy_target":
-        return `Destroy ${obj.count ?? 1} ${obj.target ?? "targets"}`;
+        return `Destroy ${obj.count ?? 1} ${fmt(obj.target ?? "targets")}`;
       case "boss":
-        return `Destroy ${obj.target ?? "boss"}`;
+        return `Destroy ${fmt(obj.target ?? "boss")}`;
       case "escort":
-        return `Escort ${obj.target ?? "asset"}`;
+        return `Escort ${fmt(obj.target ?? "asset")}`;
       case "reach_zone":
-        return `Reach zone ${obj.zoneId ?? "target"}`;
+        return `Reach ${fmt(obj.zoneId ?? "target")}`;
       default:
-        return obj.id;
+        return fmt(obj.id);
     }
   }
 }

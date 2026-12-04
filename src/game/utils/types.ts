@@ -1,5 +1,6 @@
 export type DamageSource = "player" | "enemy" | "environment";
 
+export type DifficultyLevel = "easy" | "normal" | "hard";
 export type QualityTier = "high" | "medium" | "low";
 export type UIScaleMode = "auto" | "compact" | "comfortable";
 
@@ -176,6 +177,192 @@ export interface ObjectiveStatus {
   raw: ObjectiveDefinition;
 }
 
+// ---------------------------------------------------------------------------
+// Ship Definitions (Phase 1)
+// ---------------------------------------------------------------------------
+
+export interface ShipDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly textureKey: string;
+  readonly baseHull: number;
+  readonly baseShield: number;
+  readonly baseArmor: number;
+  readonly acceleration: number;
+  readonly maxSpeed: number;
+  readonly drag: number;
+  readonly boostMax: number;
+  readonly boostDrainPerSecond: number;
+  readonly boostRegenPerSecond: number;
+  readonly boostMultiplier: number;
+  readonly defaultWeaponId: string;
+  readonly hitboxRadius: number;
+  readonly specialAbility?: string;
+  /** Ship-specific stat modifiers applied multiplicatively. */
+  readonly modifiers?: Partial<ShipModifiers>;
+  /** Evolution tiers — each tier upgrades base stats. */
+  readonly evolutions?: readonly ShipEvolution[];
+  /** Cost to unlock (0 = free / starter ship). */
+  readonly unlockCost: number;
+  /** Currency used for unlock. */
+  readonly unlockCurrency: CurrencyType;
+}
+
+export interface ShipModifiers {
+  readonly fireRateMultiplier: number;
+  readonly damageMultiplier: number;
+  readonly shieldRegenMultiplier: number;
+  readonly speedMultiplier: number;
+  readonly pickupRadiusMultiplier: number;
+}
+
+export interface ShipEvolution {
+  readonly tier: number;
+  readonly displayName: string;
+  readonly textureKey: string;
+  readonly hullBonus: number;
+  readonly shieldBonus: number;
+  readonly armorBonus: number;
+  readonly speedBonus: number;
+  readonly specialUpgrade?: string;
+  readonly cost: number;
+  readonly currency: CurrencyType;
+}
+
+// ---------------------------------------------------------------------------
+// Currency System (Phase 2)
+// ---------------------------------------------------------------------------
+
+export type CurrencyType = "salvage" | "crystals" | "dark_matter";
+
+export interface CurrencyWallet {
+  readonly salvage: number;
+  readonly crystals: number;
+  readonly dark_matter: number;
+}
+
+// ---------------------------------------------------------------------------
+// Drone Wingmen (Phase 3)
+// ---------------------------------------------------------------------------
+
+export interface DroneDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly textureKey: string;
+  readonly projectileId: string;
+  readonly fireIntervalMs: number;
+  readonly damage: number;
+  readonly formationOffset: { readonly x: number; readonly y: number };
+  readonly unlockCost: number;
+  readonly unlockCurrency: CurrencyType;
+}
+
+// ---------------------------------------------------------------------------
+// Wings & Expert Items (Phase 6)
+// ---------------------------------------------------------------------------
+
+export interface WingDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly textureKey: string;
+  readonly modifiers: Partial<ShipModifiers>;
+  readonly passiveEffect?: string;
+  readonly cost: number;
+  readonly currency: CurrencyType;
+}
+
+export interface ExpertItemDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly textureKey: string;
+  readonly cooldownMs: number;
+  readonly effectType: "shield_burst" | "time_slow" | "damage_aura" | "teleport" | "heal_pulse" | "emp_nova" | "projectile_reflect" | "overdrive";
+  readonly effectValue: number;
+  readonly effectDurationMs: number;
+  readonly cost: number;
+  readonly currency: CurrencyType;
+}
+
+// ---------------------------------------------------------------------------
+// Boosters (Phase 8)
+// ---------------------------------------------------------------------------
+
+export interface BoosterDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly effectType: "hull_up" | "shield_up" | "damage_up" | "speed_up" | "salvage_up" | "xp_up";
+  readonly effectMultiplier: number;
+  readonly durationMs: number;
+  readonly cost: number;
+  readonly currency: CurrencyType;
+}
+
+// ---------------------------------------------------------------------------
+// Skins (Phase 9)
+// ---------------------------------------------------------------------------
+
+export interface SkinDefinition {
+  readonly id: string;
+  readonly displayName: string;
+  readonly shipId: string;
+  readonly textureKey: string;
+  readonly trailColor: number;
+  readonly cost: number;
+  readonly currency: CurrencyType;
+}
+
+// ---------------------------------------------------------------------------
+// Status Effects (Phase 5)
+// ---------------------------------------------------------------------------
+
+export type StatusEffectType = "slow" | "burn" | "emp" | "corrode" | "freeze" | "mark";
+
+export interface StatusEffect {
+  readonly type: StatusEffectType;
+  readonly durationMs: number;
+  readonly intensity: number;
+  readonly source: DamageSource;
+  appliedAt: number;
+}
+
+// ---------------------------------------------------------------------------
+// Rank System (Phase 4)
+// ---------------------------------------------------------------------------
+
+export interface RankDefinition {
+  readonly rank: number;
+  readonly displayName: string;
+  readonly xpRequired: number;
+  readonly rewards: readonly RankReward[];
+}
+
+export interface RankReward {
+  readonly type: "currency" | "upgrade_slot" | "ship_unlock" | "drone_unlock" | "wing_unlock" | "title";
+  readonly value: string | number;
+}
+
+// ---------------------------------------------------------------------------
+// Survival Mode (Phase 7)
+// ---------------------------------------------------------------------------
+
+export interface SurvivalWaveConfig {
+  readonly waveNumber: number;
+  readonly enemyBudget: number;
+  readonly allowedEnemyIds: readonly string[];
+  readonly bossEveryN: number;
+  readonly speedMultiplier: number;
+  readonly hullMultiplier: number;
+}
+
+// ---------------------------------------------------------------------------
+// Save Data (expanded for all phases)
+// ---------------------------------------------------------------------------
+
 export interface SaveData {
   saveVersion: number;
   options: {
@@ -188,6 +375,7 @@ export interface SaveData {
     uiScale: UIScaleMode;
     fullscreenPreferred: boolean;
     motionReduction: boolean;
+    difficulty: DifficultyLevel;
   };
   campaign: {
     unlockedMissionIds: string[];
@@ -195,7 +383,27 @@ export interface SaveData {
     bestRanks: Record<string, string>;
     bestScores: Record<string, number>;
     salvage: number;
+    crystals: number;
+    darkMatter: number;
     purchasedUpgrades: string[];
+    unlockedShipIds: string[];
+    selectedShipId: string;
+    shipEvolutionTiers: Record<string, number>;
+    unlockedDroneIds: string[];
+    equippedDroneIds: string[];
+    unlockedWingIds: string[];
+    equippedWingId: string;
+    unlockedExpertItemIds: string[];
+    equippedExpertItemId: string;
+    unlockedSkinIds: string[];
+    equippedSkinId: string;
+    rank: number;
+    xp: number;
+    totalKills: number;
+    totalMissionsCleared: number;
+    survivalHighWave: number;
+    survivalHighScore: number;
     ngPlusLevel: number;
+    revivals: number;
   };
 }

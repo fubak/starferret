@@ -22,7 +22,9 @@ export const AUTO_SCROLL_SPEED = 60;
 export const SPRITE_REF_WIDTH = 1920;
 export const SPEED_REF_WIDTH = 480;
 
-export const SAVE_VERSION = 3;
+/** On-screen ship sizing — see spriteScale.ts (TARGET_SHIP_SCREEN_HEIGHT at 1920×1080). */
+
+export const SAVE_VERSION = 4;
 
 export const COMBO_THRESHOLDS = [0, 5, 12, 20];
 export const COMBO_WINDOW_MS = 4500;
@@ -62,6 +64,9 @@ export const DEPTH = {
   WARNING: 85,
   MENU: 90,
 } as const;
+
+export const FONT_FAMILY_TITLE = '"Exo 2", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif';
+export const FONT_FAMILY_BODY = '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif';
 
 /** Centralized color palette for UI elements. */
 export const UI_COLORS = {
@@ -158,3 +163,89 @@ export const MISSION_DIFFICULTY: Record<string, number> = {
 
 /** NG+ multiplier: each NG+ cycle adds 25% to mission difficulty. */
 export const NG_PLUS_SCALING = 0.25;
+
+/**
+ * Difficulty scaling multipliers.
+ * Each value is a multiplier applied to the corresponding game parameter.
+ */
+export interface DifficultyMultipliers {
+  /** Enemy hull HP multiplier */
+  readonly enemyHull: number;
+  /** Enemy shield HP multiplier */
+  readonly enemyShield: number;
+  /** Enemy movement speed multiplier */
+  readonly enemySpeed: number;
+  /** Enemy fire rate multiplier (lower = fires faster) */
+  readonly enemyFireRate: number;
+  /** Enemy projectile damage multiplier */
+  readonly enemyDamage: number;
+  /** Enemy spawn count multiplier (applied to wave counts) */
+  readonly enemySpawnCount: number;
+  /** Boss hull HP multiplier */
+  readonly bossHull: number;
+  /** Boss shield HP multiplier */
+  readonly bossShield: number;
+  /** Player hull HP multiplier */
+  readonly playerHull: number;
+  /** Player shield HP multiplier */
+  readonly playerShield: number;
+  /** Player shield regen rate multiplier */
+  readonly playerShieldRegen: number;
+  /** Player blaster damage multiplier */
+  readonly playerDamage: number;
+  /** Salvage reward multiplier */
+  readonly salvageReward: number;
+  /** Contact damage multiplier */
+  readonly contactDamage: number;
+}
+
+export const DIFFICULTY_MULTIPLIERS: Record<string, DifficultyMultipliers> = {
+  easy: {
+    enemyHull: 0.6,
+    enemyShield: 0.5,
+    enemySpeed: 0.85,
+    enemyFireRate: 1.4,       // enemies fire 40% slower
+    enemyDamage: 0.6,
+    enemySpawnCount: 0.6,
+    bossHull: 0.6,
+    bossShield: 0.5,
+    playerHull: 1.3,
+    playerShield: 1.3,
+    playerShieldRegen: 1.3,
+    playerDamage: 1.25,
+    salvageReward: 0.8,       // slightly less salvage on easy
+    contactDamage: 0.5,
+  },
+  normal: {
+    enemyHull: 1.0,
+    enemyShield: 1.0,
+    enemySpeed: 1.0,
+    enemyFireRate: 1.0,
+    enemyDamage: 1.0,
+    enemySpawnCount: 1.0,
+    bossHull: 1.0,
+    bossShield: 1.0,
+    playerHull: 1.0,
+    playerShield: 1.0,
+    playerShieldRegen: 1.0,
+    playerDamage: 1.0,
+    salvageReward: 1.0,
+    contactDamage: 1.0,
+  },
+  hard: {
+    enemyHull: 1.5,
+    enemyShield: 1.5,
+    enemySpeed: 1.15,
+    enemyFireRate: 0.7,       // enemies fire 30% faster
+    enemyDamage: 1.4,
+    enemySpawnCount: 1.3,
+    bossHull: 1.6,
+    bossShield: 1.5,
+    playerHull: 0.8,
+    playerShield: 0.8,
+    playerShieldRegen: 0.8,
+    playerDamage: 0.9,
+    salvageReward: 1.3,       // more salvage for the challenge
+    contactDamage: 1.5,
+  },
+} as const;

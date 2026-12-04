@@ -31,6 +31,38 @@ interface DecorativeProp {
   display?: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
 }
 
+interface AmbientParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: number;
+  alpha: number;
+  phase: number;
+  life: number;
+}
+
+interface AmbientConfig {
+  colors: number[];
+  count: number;
+  sizeMin: number;
+  sizeMax: number;
+  speedY: number;
+  speedX: number;
+  drift: number;
+  glow: boolean;
+}
+
+const AMBIENT_CONFIGS: Record<string, AmbientConfig> = {
+  border_orbit: { colors: [0x8899cc, 0x557799, 0xaabbdd], count: 18, sizeMin: 0.5, sizeMax: 2.0, speedY: -8, speedX: 2, drift: 0.8, glow: false },
+  glass_canyon: { colors: [0x66ddff, 0x88eeff, 0xaaffff, 0xffffff], count: 22, sizeMin: 0.8, sizeMax: 2.5, speedY: -5, speedX: 4, drift: 1.2, glow: true },
+  verdant_monolith: { colors: [0x66ff99, 0x44cc55, 0xaaff66, 0xffff88], count: 25, sizeMin: 1.0, sizeMax: 3.5, speedY: -12, speedX: 6, drift: 1.5, glow: true },
+  nebula_graveyard: { colors: [0x9966ff, 0xcc88ff, 0x6644aa, 0xff6633], count: 20, sizeMin: 0.6, sizeMax: 2.8, speedY: 4, speedX: 3, drift: 1.0, glow: true },
+  magma_hive: { colors: [0xff6622, 0xffaa44, 0xff4400, 0xffcc33], count: 28, sizeMin: 0.8, sizeMax: 3.0, speedY: -18, speedX: 5, drift: 0.6, glow: true },
+  citadel_run: { colors: [0xff4444, 0xff6644, 0xffaa88, 0xffffff], count: 15, sizeMin: 0.5, sizeMax: 2.0, speedY: -6, speedX: 8, drift: 0.4, glow: false },
+};
+
 interface EnvironmentConfig {
   bgColor: string;
   generateTerrain: (viewW: number, worldH: number) => TerrainElement[];
@@ -507,10 +539,16 @@ export class EnvironmentRenderer {
   private decorativeProps: DecorativeProp[] = [];
   private gfxLayers: Phaser.GameObjects.Graphics[] = [];
   private fogOverlay: Phaser.GameObjects.Graphics | null = null;
+  private ambientGfx: Phaser.GameObjects.Graphics | null = null;
+  private ambientParticles: AmbientParticle[] = [];
+  private ambientConfig: AmbientConfig;
+  private missionId: string;
 
   constructor(private scene: Phaser.Scene, missionId: string) {
     const factory = ENVIRONMENT_CONFIGS[missionId] ?? ENVIRONMENT_CONFIGS.border_orbit;
     this.config = factory();
+    this.missionId = missionId;
+    this.ambientConfig = AMBIENT_CONFIGS[missionId] ?? AMBIENT_CONFIGS.border_orbit;
   }
 
   get bgColor(): string {
@@ -543,6 +581,28 @@ export class EnvironmentRenderer {
     }
 
     this.decorativeProps = this.buildDecorativeProps(viewW, CORRIDOR_HEIGHT);
+
+    // Ambient biome particles
+    this.ambientGfx = this.scene.add.graphics();
+    this.ambientGfx.setScrollFactor(0);
+    this.ambientGfx.setDepth(DEPTH.STARFIELD_NEAR + 3);
+    if (this.ambientConfig.glow) {
+      this.ambientGfx.setBlendMode(Phaser.BlendModes.ADD);
+    }
+    const h = this.scene.scale.height;
+    for (let i = 0; i < this.ambientConfig.count; i++) {
+      this.ambientParticles.push({
+        x: Math.random() * viewW,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * this.ambientConfig.speedX,
+        vy: this.ambientConfig.speedY * (0.5 + Math.random() * 0.5),
+        size: this.ambientConfig.sizeMin + Math.random() * (this.ambientConfig.sizeMax - this.ambientConfig.sizeMin),
+        color: this.ambientConfig.colors[Math.floor(Math.random() * this.ambientConfig.colors.length)],
+        alpha: 0.2 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        life: 0,
+      });
+    }
   }
 
   update(time: number) {
@@ -580,6 +640,29 @@ export class EnvironmentRenderer {
       this.config.drawElement(this.gfxLayers[layerIdx], el, screenY, phase);
     }
 
+    // Render ambient biome particles
+    if (this.ambientGfx) {
+      this.ambientGfx.clear();
+      for (const p of this.ambientParticles) {
+        const drift = Math.sin(phase * this.ambientConfig.drift + p.phase) * 15;
+        p.x += p.vx * 0.016;
+        p.y += p.vy * 0.016;
+        // Wrap around screen edges
+        if (p.y < -10) p.y = viewH + 10;
+        if (p.y > viewH + 10) p.y = -10;
+        if (p.x < -10) p.x = viewW + 10;
+        if (p.x > viewW + 10) p.x = -10;
+        const twinkle = 0.5 + 0.5 * Math.sin(phase * 2.5 + p.phase);
+        this.ambientGfx.fillStyle(p.color, p.alpha * twinkle);
+        this.ambientGfx.fillCircle(p.x + drift, p.y, p.size);
+        // Add soft glow ring for glowing biomes
+        if (this.ambientConfig.glow && p.size > 1.5) {
+          this.ambientGfx.fillStyle(p.color, p.alpha * twinkle * 0.2);
+          this.ambientGfx.fillCircle(p.x + drift, p.y, p.size * 2.5);
+        }
+      }
+    }
+
     for (const prop of this.decorativeProps) {
       const y = prop.worldY - camY * prop.parallax;
       const x = prop.x + Math.sin(phase * 0.5 + prop.worldY * 0.0008) * prop.drift;
@@ -606,12 +689,14 @@ export class EnvironmentRenderer {
       gfx.destroy();
     }
     this.fogOverlay?.destroy();
+    this.ambientGfx?.destroy();
     for (const prop of this.decorativeProps) {
       prop.display?.destroy();
     }
     this.gfxLayers = [];
     this.elements = [];
     this.decorativeProps = [];
+    this.ambientParticles = [];
   }
 
   private buildDecorativeProps(viewW: number, worldH: number): DecorativeProp[] {

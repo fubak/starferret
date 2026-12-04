@@ -1,0 +1,80 @@
+{
+  "wings": [
+    {
+      "id": "scout_wings",
+      "displayName": "Scout Wings",
+      "description": "+15% speed, +10% pickup radius for better scavenging",
+      "textureKey": "wing_scout_wings",
+      "modifiers": {
+        "speedMultiplier": 1.15,
+        "pickupRadiusMultiplier": 1.1
+      },
+      "passiveEffect": "extended_pickup_pulse",
+      "cost": 150,
+      "currency": "salvage"
+    },
+    {
+      "id": "assault_wings",
+      "displayName": "Assault Wings",
+      "description": "+10% damage, +5% fire rate for aggressive tactics",
+      "textureKey": "wing_assault_wings",
+      "modifiers": {
+        "damageMultiplier": 1.1,
+        "fireRateMultiplier": 1.05
+      },
+      "cost": 200,
+      "currency": "salvage"
+    },
+    {
+      "id": "guardian_wings",
+      "displayName": "Guardian Wings",
+      "description": "+20% shield regen, +10% shield capacity",
+      "textureKey": "wing_guardian_wings",
+      "modifiers": {
+        "shieldRegenMultiplier": 1.2
+      },
+      "passiveEffect": "shield_hardening",
+      "cost": 250,
+      "currency": "salvage"
+    },
+    {
+      "id": "stealth_wings",
+      "displayName": "Stealth Wings",
+      "description": "+20% speed, -10% incoming damage for evasive flying",
+      "textureKey": "wing_stealth_wings",
+      "modifiers": {
+        "speedMultiplier": 1.2,
+        "damageMultiplier": 0.9
+      },
+      "passiveEffect": "threat_reduction",
+      "cost": 100,
+      "currency": "crystals"
+    },
+    {
+      "id": "overcharge_wings",
+      "displayName": "Overcharge Wings",
+      "description": "+15% fire rate, +10% damage for maximum DPS",
+      "textureKey": "wing_overcharge_wings",
+      "modifiers": {
+        "fireRateMultiplier": 1.15,
+        "damageMultiplier": 1.1
+      },
+      "passiveEffect": "weapon_overclock",
+      "cost": 150,
+      "currency": "crystals"
+    },
+    {
+      "id": "titan_wings",
+      "displayName": "Titan Wings",
+      "description": "+25% shield regen, +15% pickup radius for endurance builds",
+      "textureKey": "wing_titan_wings",
+      "modifiers": {
+        "shieldRegenMultiplier": 1.25,
+        "pickupRadiusMultiplier": 1.15
+      },
+      "passiveEffect": "fortified_hull",
+      "cost": 50,
+      "currency": "dark_matter"
+    }
+  ]
+}

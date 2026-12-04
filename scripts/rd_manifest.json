@@ -102,6 +102,28 @@
         "hasAlpha": true
       },
       {
+        "id": "ship_hawk",
+        "category": "ships",
+        "path": "ships/ship_hawk.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__default",
+        "prompt": "top-down sci-fi interceptor starfighter sprite facing up, razor-thin aerodynamic hull with forward-swept wings, lightweight frame built for speed, bright green and silver color scheme with neon green energy lines, triple compact thrusters at bottom with green plasma glow, nose-mounted rapid-fire arc laser, narrow elongated cockpit, sharp angular silhouette smaller than standard fighter, single centered sprite, transparent background, high detail pixel art",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "ship_sentinel",
+        "category": "ships",
+        "path": "ships/ship_sentinel.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__default",
+        "prompt": "top-down sci-fi heavy gunship starfighter sprite facing up, wide bulky armored hull with thick reinforced plating, heavy fortress-class warship, gold and dark grey color scheme with amber energy lines, quad heavy engine nacelles at bottom with orange flame glow, front-mounted nova cannon turret, armored bridge module, broad angular silhouette wider and more imposing than standard fighter, shield generator domes on wings, single centered sprite, transparent background, high detail pixel art",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
         "id": "ship_enemy_needle",
         "category": "ships",
         "path": "ships/ship_enemy_needle.png",
@@ -251,7 +273,7 @@
         "width": 256,
         "height": 256,
         "prompt_style": "rd_pro__default",
-        "prompt": "top-down sci-fi alien brood furnace boss sprite, massive volcanic bio-mechanical hive queen with molten magma veins running through chitinous body, two furnace vent weak points on sides glowing with intense orange heat, central brood core weak point pulsing with sickly yellow birthing energy, insectoid egg sacs and larval chambers visible, single centered sprite, transparent background, high detail pixel art",
+        "prompt": "STRICTLY TOP-DOWN OVERHEAD VIEW sci-fi alien brood furnace boss sprite, seen from DIRECTLY ABOVE like a satellite photo, massive volcanic bio-mechanical hive queen with molten magma veins through chitinous body viewed from above, two furnace vent weak points on left and right flanks glowing orange heat, central brood core weak point pulsing sickly yellow, insectoid egg sacs visible on top surface, symmetrical left-right layout, NO SIDE VIEW NO 3D PERSPECTIVE, flat top-down silhouette, single centered sprite, transparent background, high detail pixel art",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -262,7 +284,7 @@
         "width": 320,
         "height": 320,
         "prompt_style": "rd_pro__default",
-        "prompt": "top-down sci-fi alien supreme dreadnought final boss sprite, colossal heavily-armored flagship with elaborate gold and dark purple hull, twin engine pod weak points at rear with blue plasma exhaust, twin shield spine weak points along hull crackling with energy, central command core weak point at bridge glowing intense red, bristling with weapon turrets and antenna arrays, ultimate alien warship design with intimidating silhouette, single centered sprite, transparent background, high detail pixel art",
+        "prompt": "STRICTLY TOP-DOWN OVERHEAD VIEW sci-fi alien supreme dreadnought final boss sprite, seen from DIRECTLY ABOVE, colossal heavily-armored flagship with elaborate gold and dark purple hull oriented vertically nose pointing UP, twin engine pod weak points at bottom rear with blue plasma exhaust, twin shield spine weak points along hull crackling energy, central command core weak point at bridge glowing intense red, weapon turrets visible from above, NO SIDE VIEW NO HORIZONTAL LAYOUT, flat top-down warship silhouette, single centered sprite, transparent background, high detail pixel art",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -274,6 +296,160 @@
         "height": 96,
         "prompt_style": "rd_plus__topdown_item",
         "prompt": "glowing vulnerable weak point orb, pulsing red energy core, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_scout_wings",
+        "category": "ui",
+        "path": "wings/wing_scout_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi scout wing module icon, sleek aerodynamic wing pair, teal accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_assault_wings",
+        "category": "ui",
+        "path": "wings/wing_assault_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi assault wing module icon, armored weapon hardpoints, red accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_guardian_wings",
+        "category": "ui",
+        "path": "wings/wing_guardian_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi guardian wing module icon, reinforced shield plating wings, blue accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_stealth_wings",
+        "category": "ui",
+        "path": "wings/wing_stealth_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi stealth wing module icon, dark angular stealth wings, purple accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_overcharge_wings",
+        "category": "ui",
+        "path": "wings/wing_overcharge_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi overcharge wing module icon, glowing energy conduits on wings, orange accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "wing_titan_wings",
+        "category": "ui",
+        "path": "wings/wing_titan_wings.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi titan wing module icon, massive heavy wing plates, gold accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_shield_generator",
+        "category": "ui",
+        "path": "items/item_shield_generator.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi shield generator expert item icon, blue energy dome emitter, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_chrono_device",
+        "category": "ui",
+        "path": "items/item_chrono_device.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi chrono device expert item icon, clock-like temporal gadget, cyan accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_damage_amplifier",
+        "category": "ui",
+        "path": "items/item_damage_amplifier.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi damage amplifier expert item icon, red power core with lightning arcs, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_phase_shift",
+        "category": "ui",
+        "path": "items/item_phase_shift.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi phase shift expert item icon, ghostly teleport module, purple energy, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_repair_nanites",
+        "category": "ui",
+        "path": "items/item_repair_nanites.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi repair nanites expert item icon, green medical swarm capsule, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_emp_grenade",
+        "category": "ui",
+        "path": "items/item_emp_grenade.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi EMP grenade expert item icon, yellow electric orb grenade, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_mirror_shield",
+        "category": "ui",
+        "path": "items/item_mirror_shield.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi mirror shield expert item icon, reflective hexagonal barrier module, silver accents, equipment loot sprite, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "item_overdrive_core",
+        "category": "ui",
+        "path": "items/item_overdrive_core.png",
+        "width": 96,
+        "height": 96,
+        "prompt_style": "rd_pro__topdown_item",
+        "prompt": "top-down sci-fi overdrive core expert item icon, blazing reactor core with gold rings, equipment loot sprite, transparent background",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -824,7 +1000,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling orbital station structures seen from above, metal gantries and docking arms extending from edges, blue navigation lights, cargo containers and antenna arrays, industrial space infrastructure, semi-transparent on dark background, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of space station girders pipes and walkways from above, evenly distributed structural beams and conduits across the full width, small blue navigation lights, dark steel on black background, industrial infrastructure PATTERN not a single object, semi-transparent, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -920,7 +1096,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling derelict warship wreckage from above, broken hull plating with exposed structural beams, torn metal and floating debris chunks amid purple nebula gas, ghostly blue glow from ruptured power cores, semi-transparent, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of scattered floating space wreckage debris from above, small broken hull fragments and twisted metal plates distributed evenly, purple nebula gas wisps between debris, NO large single objects, dark debris on transparent background, PATTERN texture not a scene, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -931,7 +1107,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling close sparking debris foreground, electrical arcs crackling between twisted metal fragments, floating mines with blinking red lights, dense purple nebula gas wisps, semi-transparent, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of purple energy wisps and faint ghostly lights, small scattered sparking electrical arcs, thin purple gas tendrils distributed evenly across full area, NO solid objects NO ground NO terrain, ethereal transparent overlay texture, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -952,7 +1128,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling alien hive structures over lava from above, organic chitinous nest walls with honeycomb-like chambers, insectoid platforms and bridges spanning lava flows, dark chitin armor with orange lava glow underneath, NO SPACE, semi-transparent, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of organic alien hive tunnel walls from above, chitinous ridges and honeycomb chambers distributed evenly along both edges leaving center open, orange lava glow seeping through cracks, dark organic texture on transparent background, PATTERN not a single creature, NO bugs NO insects, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -963,7 +1139,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling close volcanic embers foreground, bright orange floating ash particles and ember sparks, billowing black smoke and rising steam vents with intense orange underglow, volcanic heat distortion, NO SPACE, semi-transparent, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of floating volcanic embers and rising ash particles, small orange glowing sparks and thin smoke wisps distributed evenly across full area, NO solid objects NO ground NO volcano NO mountain, scattered particle overlay texture on transparent background, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -995,7 +1171,7 @@
         "width": 256,
         "height": 512,
         "prompt_style": "rd_plus__environment",
-        "prompt": "seamless vertically-tiling close fortress foreground elements, crackling red energy barriers and sparking shield emitter effects, steam pipes and exposed wiring, flashing alarm lights, industrial military interior details, NO SPACE, semi-transparent, MUST tile vertically",
+        "prompt": "seamless vertically-tiling repeating pattern of fortress pillars and steel beams along both edges leaving center open, red warning lights and small energy conduits distributed evenly, dark metal industrial framing elements on transparent background, PATTERN not a single object, NO large energy beams, MUST tile vertically seamlessly",
         "remove_bg": true,
         "hasAlpha": true
       },
@@ -1009,6 +1185,27 @@
         "prompt": "small friendly support drone companion, hovering robotic turret with green glow, top-down, transparent background",
         "remove_bg": true,
         "hasAlpha": true
+      },
+      {
+        "id": "branding_sable_hero",
+        "category": "branding",
+        "path": "branding/branding_sable_hero.png",
+        "width": 256,
+        "height": 256,
+        "prompt_style": "rd_pro__default",
+        "prompt": "ferret pilot character in flight suit standing heroically next to a sleek starfighter, sci-fi hangar backdrop with dramatic lighting, anime-inspired pixel art portrait, transparent background",
+        "remove_bg": true,
+        "hasAlpha": true
+      },
+      {
+        "id": "bg_upgrade_hangar",
+        "category": "backgrounds",
+        "path": "backgrounds/bg_upgrade_hangar.png",
+        "width": 256,
+        "height": 512,
+        "prompt_style": "rd_pro__default",
+        "prompt": "dark sci-fi maintenance hangar interior, holographic displays, tool racks, starfighter on repair gantry, blue and teal ambient lighting, pixel art game background, vertically tiling",
+        "hasAlpha": false
       }
     ]
   }

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import { BOSS_ATTACK_INTERVALS, BOSS_ATTACK_SPEED, BOSS_INITIAL_DELAY_MS, BOSS_PHASE_THRESHOLDS, DEPTH, SPRITE_REF_WIDTH } from "../../config/constants";
+import { BOSS_ATTACK_INTERVALS, BOSS_ATTACK_SPEED, BOSS_INITIAL_DELAY_MS, BOSS_PHASE_THRESHOLDS, DEPTH } from "../../config/constants";
+import { gameplaySpriteScale } from "../../config/spriteScale";
 import { BossDefinition } from "../../utils/types";
 
 interface WeakPointState {
@@ -15,6 +16,16 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     wraith_frigate: "boss_wraith_frigate",
     brood_furnace: "boss_brood_furnace",
     regent_dreadnought: "boss_regent_dreadnought",
+  };
+
+  /** Per-boss rotation offset: converts native sprite facing to atan2 convention. */
+  private static rotOffsetMap: Record<string, number> = {
+    corsair_carrier: Math.PI / 2,     // sprite faces UP
+    razor_mole: Math.PI / 2,          // sprite faces UP (drill at top)
+    vine_sentinel: 0,                 // radially symmetric
+    wraith_frigate: Math.PI / 2,      // sprite faces UP (engines at bottom)
+    brood_furnace: Math.PI / 2,       // sprite faces UP
+    regent_dreadnought: Math.PI,      // sprite faces LEFT (bridge on left)
   };
 
   hull = 1;
@@ -35,7 +46,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.BOSS);
-    const spriteScale = Math.max(0.5, scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(scene.scale.width);
     this.setScale(2 * spriteScale);
     const body = this.body as Phaser.Physics.Arcade.Body;
     const hitRadius = 80 * spriteScale;
@@ -70,7 +81,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       return false;
     }
     const angle = Phaser.Math.Angle.Between(this.x, this.y, player.x, player.y);
-    this.setRotation(angle + Math.PI / 2);
+    const rotOffset = Boss.rotOffsetMap[this.bossId] ?? Math.PI / 2;
+    this.setRotation(angle + rotOffset);
 
     const ratio = this.hull / this.maxHull;
     const desiredPhase = ratio <= BOSS_PHASE_THRESHOLDS.phase3 ? 3 : ratio <= BOSS_PHASE_THRESHOLDS.phase2 ? 2 : 1;

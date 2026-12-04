@@ -13,60 +13,62 @@
   "objectives": [
     { "id": "recover_blackboxes", "type": "survive", "durationMs": 40000 },
     { "id": "survive_mines", "type": "survive", "durationMs": 50000 },
-    { "id": "destroy_mines", "type": "kill_group", "target": "pike_interceptor", "count": 3, "optional": true },
+    { "id": "destroy_mines", "type": "kill_group", "target": "pike_interceptor", "count": 10, "optional": true },
     { "id": "destroy_boss", "type": "boss", "target": "wraith_frigate" }
   ],
   "waves": [
     {
       "id": "wave_1", "trigger": "time", "timeMs": 0,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["sniper_perch"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "shard_sniper", "count": 5, "spawnPointIds": ["sniper_perch", "spawn_north_east"] }
       ]
     },
     {
-      "id": "wave_2", "trigger": "time", "timeMs": 8000,
+      "id": "wave_2", "trigger": "time", "timeMs": 10000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "needle_drone", "count": 3, "spawnPointIds": ["spawn_north", "spawn_north_west"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_west", "spawn_north_east"] }
       ]
     },
     {
-      "id": "wave_3", "trigger": "time", "timeMs": 20000,
+      "id": "wave_3", "trigger": "time", "timeMs": 25000,
       "spawns": [
-        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
-        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+        { "enemyId": "shard_sniper", "count": 8, "spawnPointIds": ["sniper_perch", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "crown_ace", "count": 3, "spawnPointIds": ["spawn_north"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east"] }
       ]
     },
     {
-      "id": "wave_4", "trigger": "time", "timeMs": 40000,
+      "id": "wave_4", "trigger": "time", "timeMs": 45000,
       "spawns": [
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "shard_sniper", "count": 2, "spawnPointIds": ["sniper_perch"] },
-        { "enemyId": "pulse_engineer", "count": 1, "spawnPointIds": ["spawn_north_west"] }
+        { "enemyId": "pike_interceptor", "count": 15, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "shard_sniper", "count": 5, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
+        { "enemyId": "pulse_engineer", "count": 3, "spawnPointIds": ["spawn_north_west", "spawn_north"] }
       ]
     },
     {
       "id": "wave_5", "trigger": "objective", "objectiveId": "recover_blackboxes",
       "spawns": [
-        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["spawn_north", "spawn_north_east"] },
-        { "enemyId": "pike_interceptor", "count": 3, "spawnPointIds": ["spawn_east", "spawn_west"] }
+        { "enemyId": "crown_ace", "count": 3, "spawnPointIds": ["spawn_north"] },
+        { "enemyId": "pike_interceptor", "count": 20, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "needle_drone", "count": 15, "spawnPointIds": ["spawn_north", "spawn_north_east", "spawn_north_west"] }
       ]
     },
     {
       "id": "wave_6", "trigger": "time", "timeMs": 110000,
       "spawns": [
-        { "enemyId": "shard_sniper", "count": 3, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] },
-        { "enemyId": "crown_ace", "count": 1, "spawnPointIds": ["spawn_north"] }
+        { "enemyId": "shard_sniper", "count": 10, "spawnPointIds": ["sniper_perch", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pike_interceptor", "count": 20, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] },
+        { "enemyId": "crown_ace", "count": 5, "spawnPointIds": ["spawn_north"] }
       ]
     },
     {
       "id": "wave_7", "trigger": "time", "timeMs": 160000,
       "spawns": [
-        { "enemyId": "crown_ace", "count": 2, "spawnPointIds": ["spawn_north", "spawn_north_west"] },
-        { "enemyId": "shard_sniper", "count": 4, "spawnPointIds": ["sniper_perch", "spawn_north_east"] },
-        { "enemyId": "pike_interceptor", "count": 4, "spawnPointIds": ["spawn_east", "spawn_west"] }
+        { "enemyId": "crown_ace", "count": 5, "spawnPointIds": ["spawn_north"] },
+        { "enemyId": "shard_sniper", "count": 10, "spawnPointIds": ["sniper_perch", "spawn_north_east", "spawn_north_west"] },
+        { "enemyId": "pike_interceptor", "count": 20, "spawnPointIds": ["spawn_east", "spawn_west", "spawn_north"] }
       ]
     }
   ]

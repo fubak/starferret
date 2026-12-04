@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Star Ferret is a 2D top-down space shooter built with **Phaser 3** (v3.90+) and **TypeScript**, bundled with **Vite**. The game features a linear campaign of 6 missions with wave-based combat, boss fights, a scoring/rank system, and persistent save data via localStorage.
 
+Human-oriented setup and testing: see [README.md](README.md).
+
 ## Commands
 
 - `npm run dev` — Start Vite dev server with hot reload
@@ -32,15 +34,37 @@ There are no tests configured in this project.
 
 The game uses Phaser's scene system with this progression:
 
-`BootScene → PreloadScene → MainMenuScene → BriefingScene → GameplayScene → ResultsScene`
+`BootScene → PreloadScene → MainMenuScene → ShipSelectScene → [EquipmentScene] → BriefingScene → GameplayScene → ResultsScene`
+
+Survival: `MainMenuScene → ShipSelectScene (mode: survival) → SurvivalScene → ResultsScene`
 
 - **PreloadScene** loads all assets from `assetRegistry.ts` and blocks on missing required assets
+- **ShipSelectScene** / **EquipmentScene** — ship and loadout before campaign or survival
+- **SurvivalScene** — endless waves (`GameSession.survivalMode`)
 - **PauseScene** launches as an overlay on top of GameplayScene
 - **CreditsScene** is accessible from the main menu
 
+### UI and sprites
+
+- **PanelFrame** (`src/game/ui/PanelFrame.ts`) — `menu_panel_main` / `menu_panel_options` textures on pause, results, and options overlays
+- **MenuBackground** (`src/game/ui/MenuBackground.ts`) — shared menu starfield; respects `options.motionReduction`. Config: `gradient`, `starCount`, `nebula`, `nebulaAccent` (mission tint), `nebulaPreset` (`default` | `credits`). Call `destroy()` on scene shutdown.
+- **spriteScale.ts** — gameplay ships target ~88px on-screen height at 1920×1080 (96px source art, `SPRITE_REF_WIDTH` 1920)
+- Title font: **Exo 2** via `FONT_FAMILY_TITLE` in `constants.ts`
+- Optional wing/item PNGs in `assetRegistry` (`required: false`); run `npm run rd:generate:pass1` after updating `rd_manifest.json`
+
+### PlaySession (shared combat)
+
+**PlaySession** (`src/game/systems/PlaySession.ts`) owns the shared combat loop for **GameplayScene** and **SurvivalScene**:
+
+- **PickupService** — spawn/collect pickup rolls
+- **BossCombatHandler** — campaign vs survival boss spawn, attacks, defeat
+- **CombatEventBinder** — `CombatSystem` event wiring with scene hooks
+
+Campaign-only logic (mission backdrop, `MissionDirector`, drones, zone objectives) stays in `GameplayScene`.
+
 ### Core Systems (src/game/systems/)
 
-GameplayScene composes these systems, all instantiated in `create()`:
+GameplayScene composes these systems (via PlaySession plus mission-specific code):
 
 - **MissionDirector** — Loads mission JSON, manages objectives/waves/boss triggers, emits events (`missionstart`, `wavespawn`, `bossspawn`, `missioncomplete`)
 - **CombatSystem** — Handles damage, scoring, combo kills, rank calculation (C/B/A/S). Emits `score`, `kill`, `emp`, `drone` events
@@ -51,7 +75,7 @@ GameplayScene composes these systems, all instantiated in `create()`:
 - **CameraDirector** — Camera follow and lerp
 - **FXSystem** — Visual effects (explosions, EMP, low-health pulse)
 - **UIBuilder / HudSceneGraph** — HUD construction and per-frame refresh
-- **SaveService** — localStorage persistence with migration support (current `SAVE_VERSION = 3`)
+- **SaveService** — localStorage persistence with migration support (current `SAVE_VERSION = 4`)
 - **GameSession** — Singleton holding transient cross-scene state (selected mission, last result)
 - **GraphicsService** — DPR clamping and quality tier management
 - **LayoutService** — Responsive resize hooks

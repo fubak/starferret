@@ -7,6 +7,7 @@
     { "id": "salvage_small", "value": 10, "kind": "salvage", "lifetimeMs": 10000 },
     { "id": "salvage_large", "value": 25, "kind": "salvage", "lifetimeMs": 10000 },
     { "id": "support_charge", "value": 3000, "kind": "support", "lifetimeMs": 8000 },
-    { "id": "score_star", "value": 500, "kind": "score", "lifetimeMs": 6000 }
+    { "id": "score_star", "value": 500, "kind": "score", "lifetimeMs": 6000 },
+    { "id": "weapon_upgrade", "value": 1, "kind": "weapon", "lifetimeMs": 12000 }
   ]
 }

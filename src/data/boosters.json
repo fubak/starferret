@@ -1,0 +1,64 @@
+{
+  "boosters": [
+    {
+      "id": "hull_up",
+      "displayName": "Hull Plating",
+      "description": "Increases hull capacity by 25% for the mission",
+      "effectType": "hull_up",
+      "effectMultiplier": 1.25,
+      "durationMs": 0,
+      "cost": 35,
+      "currency": "salvage"
+    },
+    {
+      "id": "shield_up",
+      "displayName": "Shield Capacitor",
+      "description": "Increases shield capacity by 25% for the mission",
+      "effectType": "shield_up",
+      "effectMultiplier": 1.25,
+      "durationMs": 0,
+      "cost": 35,
+      "currency": "salvage"
+    },
+    {
+      "id": "damage_up",
+      "displayName": "Weapon Overclock",
+      "description": "Increases weapon damage by 20% for the mission",
+      "effectType": "damage_up",
+      "effectMultiplier": 1.2,
+      "durationMs": 0,
+      "cost": 40,
+      "currency": "salvage"
+    },
+    {
+      "id": "speed_up",
+      "displayName": "Thruster Boost",
+      "description": "Increases movement speed by 20% for the mission",
+      "effectType": "speed_up",
+      "effectMultiplier": 1.2,
+      "durationMs": 0,
+      "cost": 30,
+      "currency": "salvage"
+    },
+    {
+      "id": "salvage_up",
+      "displayName": "Salvage Magnet",
+      "description": "Increases salvage drops by 30% for the mission",
+      "effectType": "salvage_up",
+      "effectMultiplier": 1.3,
+      "durationMs": 0,
+      "cost": 50,
+      "currency": "salvage"
+    },
+    {
+      "id": "xp_up",
+      "displayName": "XP Amplifier",
+      "description": "Increases XP gains by 25% for the mission",
+      "effectType": "xp_up",
+      "effectMultiplier": 1.25,
+      "durationMs": 0,
+      "cost": 45,
+      "currency": "salvage"
+    }
+  ]
+}

@@ -13,6 +13,8 @@ export const AssetKeys = {
   },
   Ships: {
     Player: "ship_player",
+    PlayerHawk: "ship_hawk",
+    PlayerSentinel: "ship_sentinel",
     EnemyNeedle: "ship_enemy_needle",
     EnemyPike: "ship_enemy_pike",
     EnemyBomber: "ship_enemy_bramble",

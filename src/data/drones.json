@@ -1,0 +1,40 @@
+{
+  "drones": [
+    {
+      "id": "scout_drone",
+      "displayName": "Scout Drone",
+      "description": "Rapid-fire support drone with light damage output",
+      "textureKey": "support_drone_sprite",
+      "projectileId": "p_drone_bolt",
+      "fireIntervalMs": 400,
+      "damage": 5,
+      "formationOffset": { "x": -30, "y": 15 },
+      "unlockCost": 200,
+      "unlockCurrency": "salvage"
+    },
+    {
+      "id": "guardian_drone",
+      "displayName": "Guardian Drone",
+      "description": "Defensive drone with slower fire and a protective aura",
+      "textureKey": "support_drone_sprite",
+      "projectileId": "p_drone_bolt",
+      "fireIntervalMs": 800,
+      "damage": 10,
+      "formationOffset": { "x": 30, "y": 15 },
+      "unlockCost": 400,
+      "unlockCurrency": "salvage"
+    },
+    {
+      "id": "artillery_drone",
+      "displayName": "Artillery Drone",
+      "description": "Heavy fire support with slow but devastating shots",
+      "textureKey": "support_drone_sprite",
+      "projectileId": "p_drone_bolt",
+      "fireIntervalMs": 1500,
+      "damage": 25,
+      "formationOffset": { "x": 0, "y": 25 },
+      "unlockCost": 100,
+      "unlockCurrency": "crystals"
+    }
+  ]
+}

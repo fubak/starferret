@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { SPRITE_REF_WIDTH } from "../../config/constants";
+import { gameplaySpriteScale } from "../../config/spriteScale";
 
 /**
  * Mine entity dropped by Bramble Bombers.
@@ -14,7 +14,7 @@ export class Mine extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(42);
-    const spriteScale = Math.max(0.5, scene.scale.width / SPRITE_REF_WIDTH);
+    const spriteScale = gameplaySpriteScale(scene.scale.width);
     this.setScale(spriteScale * 0.7);
     const hitRadius = 8 * spriteScale;
     (this.body as Phaser.Physics.Arcade.Body).setCircle(hitRadius);
