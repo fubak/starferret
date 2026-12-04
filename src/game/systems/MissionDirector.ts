@@ -7,14 +7,14 @@ import magmaHive from "../../data/missions/magma_hive.json";
 import citadelRun from "../../data/missions/citadel_run.json";
 import { MissionDefinition } from "../utils/types";
 
-const missionMap: Record<string, MissionDefinition> = {
+const missionMap = {
   border_orbit: borderOrbit,
   glass_canyon: glassCanyon,
   verdant_monolith: verdantMonolith,
   nebula_graveyard: nebulaGraveyard,
   magma_hive: magmaHive,
   citadel_run: citadelRun,
-};
+} as Record<string, MissionDefinition>;
 
 export interface ObjectiveStatus {
   id: string;
@@ -51,15 +51,27 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
   }
 
   incrementObjective(id: string, amount = 1) {
-    const objective = this.objectives.find((o) => o.id === id);
-    if (!objective || objective.completed) {
+    const idx = this.objectives.findIndex((o) => o.id === id);
+    if (idx === -1 || this.objectives[idx].completed) {
       return;
     }
-    objective.progress += amount;
-    if (objective.target && objective.progress >= objective.target) {
-      objective.progress = objective.target;
-      objective.completed = true;
-      this.emit("objectivecomplete", objective);
+    const current = this.objectives[idx];
+    const newProgress = current.target
+      ? Math.min(current.progress + amount, current.target)
+      : current.progress + amount;
+    const completed = current.target ? newProgress >= current.target : false;
+    const updated: ObjectiveStatus = {
+      ...current,
+      progress: newProgress,
+      completed,
+    };
+    this.objectives = [
+      ...this.objectives.slice(0, idx),
+      updated,
+      ...this.objectives.slice(idx + 1),
+    ];
+    if (completed) {
+      this.emit("objectivecomplete", updated);
     }
     this.emit("objectiveupdate", this.objectives);
   }
@@ -89,5 +101,11 @@ export class MissionDirector extends Phaser.Events.EventEmitter {
 
   getCurrentMission(): MissionDefinition | null {
     return this.currentMission;
+  }
+
+  destroy() {
+    this.removeAllListeners();
+    this.currentMission = null;
+    this.objectives = [];
   }
 }

@@ -10,8 +10,8 @@ export class InputService {
   private wasd: Record<string, Phaser.Input.Keyboard.Key>;
 
   constructor(private scene: Phaser.Scene) {
-    this.keys = this.scene.input.keyboard.createCursorKeys();
-    this.wasd = this.scene.input.keyboard.addKeys({
+    this.keys = this.scene.input.keyboard!.createCursorKeys();
+    this.wasd = this.scene.input.keyboard!.addKeys({
       W: Phaser.Input.Keyboard.KeyCodes.W,
       A: Phaser.Input.Keyboard.KeyCodes.A,
       S: Phaser.Input.Keyboard.KeyCodes.S,
@@ -35,8 +35,10 @@ export class InputService {
     return this.scene.input.activePointer.isDown;
   }
 
+  private readonly pointerVec = new Phaser.Math.Vector2();
+
   getPointer(): Phaser.Math.Vector2 {
     const pointer = this.scene.input.activePointer;
-    return new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
+    return this.pointerVec.set(pointer.worldX, pointer.worldY);
   }
 }

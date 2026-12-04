@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { InputService } from "../../systems/InputService";
 import { CombatSystem } from "../../systems/CombatSystem";
+import { DEPTH } from "../../config/layers";
 
 const ACCELERATION = 900;
 const MAX_SPEED = 165;
@@ -15,22 +16,24 @@ export class PlayerShip extends Phaser.Physics.Arcade.Sprite {
     x: number,
     y: number,
     private inputService: InputService,
-    private combatSystem: CombatSystem
+    private combatSystem: CombatSystem,
   ) {
     super(scene, x, y, "ship_player");
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.body.setCircle(10);
-    this.setDepth(40);
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.setCircle(10);
+    this.setDepth(DEPTH.ACTORS);
     this.setDrag(800, 800);
     this.setMaxVelocity(MAX_SPEED, MAX_SPEED);
   }
 
   update(time: number, _delta: number) {
+    const body = this.body as Phaser.Physics.Arcade.Body;
     const move = this.inputService.getMovement();
-    this.body.setAcceleration(move.x * ACCELERATION, move.y * ACCELERATION);
+    body.setAcceleration(move.x * ACCELERATION, move.y * ACCELERATION);
     if (!move.x && !move.y) {
-      this.body.setAcceleration(0, 0);
+      body.setAcceleration(0, 0);
     }
 
     const pointer = this.inputService.getPointer();
